@@ -2,7 +2,9 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="سقانگار2">
 <title>سقانگار2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap">
 <style>
@@ -15,7 +17,7 @@ button,select,input{font:inherit;color:inherit}
 i{font-style:normal;display:inline-flex;flex:none}
 svg{width:20px;height:20px;display:block;flex:none}
 button,select{background:transparent;border:1px solid transparent;border-radius:var(--r);padding:0 10px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
-button:hover{background:var(--accbg)}
+@media(hover:hover){button:hover{background:var(--accbg)}}
 button.on{background:var(--accbg);color:var(--acc);border-color:var(--acc)}
 button.ic{width:36px;padding:0}
 select{background:var(--panel);border-color:var(--line);padding:0 8px;max-width:100%}
@@ -94,17 +96,54 @@ kbd{font:11px/1.6 ui-monospace,Menlo,monospace;direction:ltr;background:var(--bg
 .ob{flex:none!important;width:40px;height:40px;padding:0!important;min-height:0!important}
 .ob i{width:24px;height:24px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 [hidden]{display:none!important}
-#panelBtn{display:none}
 @media(max-width:760px){
  main{flex-direction:column}
  #rail{flex-direction:row;order:3;border:0;border-top:1px solid var(--line);overflow-x:auto}
  #stage{order:1}
- aside{order:2;width:auto;max-height:42vh;border:0;border-top:1px solid var(--line);display:none}
- aside.open{display:block}
- #panelBtn{display:inline-flex}
+ aside{order:2;width:auto;max-height:42vh;border:0;border-top:1px solid var(--line)}
  #hint{display:none}
  .drop{position:fixed;top:48px;right:8px;left:8px;min-width:0}
 }
+/* ---------- touch / iPad ---------- */
+html,body{overscroll-behavior:none}
+body{height:100vh;height:100dvh;touch-action:manipulation;-webkit-touch-callout:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.norail #rail,body.noside aside{display:none}
+#fab{position:absolute;top:10px;right:10px;z-index:6;width:52px;height:52px;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);color:var(--acc)}
+#fab svg{width:26px;height:26px}
+#fab u{position:absolute;bottom:5px;left:5px;width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}
+#fly{position:absolute;top:70px;right:10px;z-index:7;width:248px;max-width:calc(100% - 20px);max-height:calc(100% - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:8px}
+#fly .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#fly .tools button{flex-direction:column;gap:2px;min-height:58px;padding:4px 0;font-size:11px;border-color:var(--line)}
+#fly .tools button.on{border-color:var(--acc)}
+#fly .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center;margin:10px 0}
+#fly .cols .sw{width:30px;height:30px}
+#pin{width:100%;border-color:var(--line)}
+body:not(.norail) #fab,body:not(.norail) #fly{display:none}
+@media(pointer:coarse){
+ button,select{min-height:44px}
+ button.ic{width:44px}
+ header{gap:0;flex-wrap:nowrap;overflow:visible}
+ #rail{padding:4px}
+ #rail button{width:46px;height:46px}
+ aside{width:270px}
+ summary{min-height:44px}
+ label{min-height:44px}
+ .sw{width:34px;height:34px;min-height:0}
+ .ob{width:46px;height:46px}
+ input[type=checkbox]{width:44px;height:26px;border-radius:13px}
+ input[type=checkbox]::after{width:22px;height:22px}
+ input[type=checkbox]:checked::after{inset-inline-start:20px}
+ input[type=range]{height:40px;touch-action:none}
+ input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}
+ input[type=color]{width:48px;height:36px}
+ input[type=number],.txt,select{font-size:16px;min-height:44px}
+ .card .tb{flex-wrap:wrap}.card .tb b{flex-basis:100%}
+ .card .tb button{width:44px;min-height:40px}
+ .drop{max-height:75vh;overflow:auto;min-width:250px}
+ #hint{pointer-events:none}
+}
+@media(max-width:760px){aside{width:auto}header b{display:none}}
+@media(max-width:520px){header{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -139,12 +178,15 @@ kbd{font:11px/1.6 ui-monospace,Menlo,monospace;direction:ltr;background:var(--bg
  <button class="ic" data-a="redo" title="جلو (Ctrl+Shift+Z)"><i data-i="redo"></i></button>
  <button class="ic" data-a="dark" title="تیره / روشن"><i data-i="moon" class="mi"></i><i data-i="sun" class="si"></i></button>
  <button class="ic" data-a="help" title="راهنما"><i data-i="help"></i></button>
+ <button class="ic" data-a="rail" id="railBtn" title="نوار ابزار"><i data-i="tools"></i></button>
  <button class="ic" data-a="panel" id="panelBtn" title="تنظیمات"><i data-i="sliders"></i></button>
 </header>
 <main>
  <nav id="rail"></nav>
  <div id="stage">
   <canvas id="cv"></canvas>
+  <button id="fab" title="ابزارها"><i></i><u></u></button>
+  <div id="fly" hidden><div class="tools"></div><div class="cols"></div><button id="pin">نوار ابزار ثابت</button></div>
   <div id="cbar" hidden><span id="cn"></span><button data-a="cOut" id="cOut" class="on" title="گرد به بیرون"><i data-i="corner"></i>بیرون</button><button data-a="cIn" id="cIn" title="گرد به داخل"><i data-i="cornerIn"></i>داخل</button><input type="range" id="cr2" min="0" max="100" step="any" value="0"><b id="cval"></b>
    <button class="ic" data-a="cAll" title="همهٔ گوشه‌ها"><i data-i="select"></i></button>
    <button class="ic" data-a="cReset" title="بازنشانی"><i data-i="rot"></i></button>
@@ -206,6 +248,7 @@ kbd{font:11px/1.6 ui-monospace,Menlo,monospace;direction:ltr;background:var(--bg
   </details>
   <details class="sec"><summary><i data-i="pen"></i>قلم</summary>
    <select id="paintMode" style="width:100%"><option value="all">رسم روی همه</option><option value="empty">فقط خانه‌های خالی</option><option value="filled">فقط خانه‌های پر</option></select>
+   <label><input type="checkbox" id="penOnly"> فقط قلم رسم کند (انگشت: حرکت)</label>
    <label><input type="checkbox" id="solid"> مستطیل توپر (R)</label>
    <label><input type="checkbox" id="mirX"> قرینهٔ چپ‌وراست</label>
    <label><input type="checkbox" id="mirY"> قرینهٔ بالا‌پایین</label>
@@ -231,7 +274,7 @@ kbd{font:11px/1.6 ui-monospace,Menlo,monospace;direction:ltr;background:var(--bg
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* ---------- icons ---------- */
-const IC={pen:'M17 3l4 4L7 21H3v-4zM14 6l4 4',erase:'M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9',line:'M5 19L19 5M4 20h.01M20 4h.01',rect:'M6 5h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2z',
+const IC={tools:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6',pen:'M17 3l4 4L7 21H3v-4zM14 6l4 4',erase:'M7 21l-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9',line:'M5 19L19 5M4 20h.01M20 4h.01',rect:'M6 5h12a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2z',
 fill:'M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2c.8.8 2 .8 2.8 0zM5 2l5 5M2 13h15M22 20a2 2 0 11-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z',
 pick:'M2 22l1-1h3l9-9M3 21v-3l9-9M15 6l3.4-3.4a2.1 2.1 0 113 3L18 9l.4.4a2.1 2.1 0 11-3 3l-3.8-3.8a2.1 2.1 0 113-3z',
 select:'M5 3a2 2 0 00-2 2M19 3a2 2 0 012 2M21 19a2 2 0 01-2 2M5 21a2 2 0 01-2-2M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1',
@@ -714,7 +757,10 @@ function highlight(keys,fill){const o=fxGet([...cells().keys()],rv(),cr[mode]),P
  ctx.save();ctx.clip(new Path2D(o.d));ctx.fillStyle=fill;ctx.fill(P);ctx.restore()}
 
 /* ---------- drawing ---------- */
-function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;draw()}
+let lastSize=null;
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width||!r.height)return;
+ if(lastSize&&view){view.x+=(r.width-lastSize[0])/2;view.y+=(r.height-lastSize[1])/2}lastSize=[r.width,r.height];
+ cv.width=r.width*d;cv.height=r.height*d;draw()}
 const W=()=>cv.clientWidth, Hh=()=>cv.clientHeight;
 const toWorld=(px,py)=>[(px-view.x)/view.s,(py-view.y)/view.s];
 function draw(){if(dirty)return;dirty=true;requestAnimationFrame(()=>{dirty=false;render()})}
@@ -737,7 +783,7 @@ function render(){syncSel();syncCore();const d=devicePixelRatio||1,w=W(),h=Hh();
  ctx.stroke();
  const overlay=(keys,fill)=>{ctx.beginPath();keys.forEach(k=>path(ctx,k));ctx.fillStyle=fill;ctx.fill()};
  {const v=[...sel].filter(k=>cells().has(k));if(v.length)rounded()?highlight(v,'#3b82f655'):overlay(v,'#3b82f655')}
- if(tool==='corner'){const o=fxGet([...cells().keys()],rv(),cr[mode]),r=4.5/view.s;ctx.lineWidth=1.5/view.s;
+ if(tool==='corner'){const o=fxGet([...cells().keys()],rv(),cr[mode]),r=(COARSE?6.5:4.5)/view.s;ctx.lineWidth=1.5/view.s;
   for(const q of cpts(o)){const on=csel.has(q[2]);ctx.beginPath();q[3]?ctx.rect(q[0]-r,q[1]-r,2*r,2*r):ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=on?'#e11d48':'#fff';ctx.strokeStyle=on?'#9f1239':(q[3]?'#d97706':'#0f766e');ctx.fill();ctx.stroke()}}
  if(drag&&(drag.type==='line'||drag.type==='rect'))overlay(drag.keys,'#0f766e88');
  if(drag&&(drag.type==='box'||drag.type==='cbox')){ctx.setLineDash([5/view.s,4/view.s]);ctx.strokeStyle='#2563eb';ctx.strokeRect(drag.a[0],drag.a[1],drag.b[0]-drag.a[0],drag.b[1]-drag.a[1]);ctx.setLineDash([])}
@@ -791,16 +837,25 @@ function zoom(f,px=W()/2,py=Hh()/2){const s=Math.max(3,Math.min(200,view.s*f)),r
 /* ---------- pointer ---------- */
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+let penId=null,mark=null;
 cv.addEventListener('pointerdown',e=>{
- e.preventDefault();closeMenus();try{cv.setPointerCapture(e.pointerId)}catch{}
+ e.preventDefault();closeMenus();closeFly();
+ if(e.pointerType==='touch'&&penId!==null)return; // palm resting while the pencil is down
+ try{cv.setPointerCapture(e.pointerId)}catch{}
+ if(e.pointerType==='pen'){penId=e.pointerId;pts.clear();pinch=null;tap=null;drag=null;
+  if(UI.pen===undefined){setPref('pen',true);$('#penOnly').checked=true;say('قلم شناسایی شد: از این پس انگشت فقط صفحه را حرکت می‌دهد.')}}
  const p=pos(e);pts.set(e.pointerId,p);
+ if(e.pointerType==='touch'&&pts.size===1)mark={t:performance.now(),top:undo[mode].at(-1),redo:redo[mode],unsaved,mode};
  if(e.pointerType==='touch'){if(pts.size===1)tap={t:performance.now(),n:1,bad:false,s:new Map()};if(tap){tap.n=Math.max(tap.n,pts.size);tap.s.set(e.pointerId,p)}}
  if(pts.size===2){ // second finger: cancel the stroke and pinch instead
-  if(drag&&drag.type==='paint'&&drag.touch){const m=undo[mode].pop();if(m)restore(m)}
+  // take back whatever the first finger did, keeping the redo history
+  if(mark&&mark.mode===mode&&(drag&&drag.type==='paint'&&drag.touch||performance.now()-mark.t<500)){const u=undo[mode];
+   if(u.length&&u.at(-1)!==mark.top){restore(u.pop());redo[mode]=mark.redo;sel.clear();done();unsaved=mark.unsaved}}
+  mark=null;ghost=null;
   drag=null;const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};draw();return}
  if(pts.size>2)return;
  const w=toWorld(...p);
- if(e.button===1||space||tool==='pan'){drag={type:'pan',p};return}
+ if(e.button===1||space||tool==='pan'||(e.pointerType==='touch'&&$('#penOnly').checked)){drag={type:'pan',p};return}
  if(tool==='paste'){const c=clip[mode];if(c){snapshot();const n=movePiece(c.pc,c.at,w);addPiece(n);sel=new Set(n.items.map(e=>e[0]));ghost=null;setTool('select');done()}return}
  if(tool==='img'&&img){drag={type:'img',a:w,x:img.x,y:img.y};return}
  if(tool==='ruler'&&img){drag={type:'ruler',a:w,b:w};return}
@@ -814,7 +869,7 @@ cv.addEventListener('pointerdown',e=>{
    if(!q)return say(cq[mode].size?'نزدیک مغز خط بزنید.':'اول مغز خط را برای یک شکل فعال کنید.');
    snapshot();orn.push({s:curOrn,x:q[0],y:q[1],z:+$('#ornS').value/100,r:+$('#ornR').value});ornSel=orn.length-1;done();return}
   if(tool==='corner'){if(e.button===2){csel.clear();syncCbar();draw();return}
-  const o=fxGet([...cells().keys()],rv(),cr[mode]);let best=null,bd=(10/view.s)**2;
+  const o=fxGet([...cells().keys()],rv(),cr[mode]);let best=null,bd=((e.pointerType==='touch'?22:10)/view.s)**2;
   for(const q of cpts(o)){const dd=(q[0]-w[0])**2+(q[1]-w[1])**2;if(dd<bd){bd=dd;best=q[2]}}
   if(best){if(ADD(e)){csel.has(best)?csel.delete(best):csel.add(best)}else csel=new Set([best]);syncCbar();draw();return}
   if(!ADD(e))csel=new Set();drag={type:'cbox',a:w,b:w,add:new Set(csel)};syncCbar();draw();return}
@@ -830,6 +885,7 @@ cv.addEventListener('pointerdown',e=>{
  snapshot();drag={type:'paint',c,prev:w,touch:e.pointerType==='touch'};
  if(e.shiftKey&&last)stroke(last,w,c);else stamp(...w,c);last=w;draw()});
 cv.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'&&!pts.has(e.pointerId))return;
  const p=pos(e);if(pts.has(e.pointerId))pts.set(e.pointerId,p);
  if(tap){const o=tap.s.get(e.pointerId);if(o&&Math.hypot(p[0]-o[0],p[1]-o[1])>14)tap.bad=true}
  if(pinch&&pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -847,7 +903,9 @@ cv.addEventListener('pointermove',e=>{
    else if(drag.type==='move'){drag.n=Math.hypot(w[0]-drag.a[0],w[1]-drag.a[1])*view.s<3?null:movePiece(drag.pc,drag.a,w);ghost=drag.n}
   drag.b=w}
  draw()});
-function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+function up(e){if(e.pointerType==='touch'&&!pts.has(e.pointerId))return;
+ if(e.pointerId===penId)penId=null;
+ pts.delete(e.pointerId);if(pts.size<2)pinch=null;
  if(tap&&pts.size===0){const t=tap;tap=null;if(e.type==='pointerup'&&!t.bad&&t.n>=2&&performance.now()-t.t<400){drag=null;ACT[t.n===2?'undo':'redo']();return}}
  const d=drag;drag=null;if(!d)return;
  if(e.type==='pointercancel'){ghost=null;draw();return}
@@ -907,7 +965,7 @@ function exportSet(){let keys=[...cells().keys()];if($('#selOnly').checked)keys=
  if(!keys.length){say('چیزی برای خروجی وجود ندارد.');return null}
  const[a,b,c,d]=bounds(keys);return{keys,x:a-1,y:b-1,w:c-a+2,h:d-b+2}}
 function exportPNG(){const s=exportSet();if(!s)return;
- const k=Math.min(+$('#res').value,8000/s.w,8000/s.h,Math.sqrt(32e6/(s.w*s.h)));
+ const k=Math.min(+$('#res').value,8000/s.w,8000/s.h,Math.sqrt((COARSE?16e6:32e6)/(s.w*s.h)));
  const c=document.createElement('canvas');c.width=Math.ceil(s.w*k);c.height=Math.ceil(s.h*k);const g=c.getContext('2d');
  if(!$('#transp').checked){g.fillStyle=$('#bg').value;g.fillRect(0,0,c.width,c.height)}
  g.scale(k,k);g.translate(-s.x,-s.y);paintFx(g,s.keys.map(x=>[x,cells().get(x)]),k);
@@ -964,15 +1022,21 @@ $('#gal').addEventListener('click',e=>{if(e.target===$('#gal'))$('#gal').close()
 
 /* ---------- UI ---------- */
 let hintT;
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const UI=(()=>{try{return JSON.parse(localStorage.getItem('kufi-ui'))||{}}catch{return{}}})();
+function setPref(k,v){UI[k]=v;try{localStorage.setItem('kufi-ui',JSON.stringify(UI))}catch{}}
+const closeFly=()=>{$('#fly').hidden=true};
+function setRail(on){document.body.classList.toggle('norail',!on);$('#railBtn').classList.toggle('on',on);closeFly()}
+function setSide(on){document.body.classList.toggle('noside',!on);$('#panelBtn').classList.toggle('on',on)}
 function say(t){$('#hint').textContent=t;clearTimeout(hintT);hintT=setTimeout(()=>$('#hint').textContent=HINTS[tool],3500)}
 function ask(html,onOk,cancel=true){$('#dlgBody').innerHTML=html;$('#dlgNo').hidden=!cancel;$('#dlgOk').onclick=()=>{$('#dlg').close();onOk&&onOk()};$('#dlg').showModal();$('#dlgBody').onkeydown=e=>{if(e.key==='Enter')$('#dlgOk').click()};setTimeout(()=>{const i=$('#dlgBody input');if(i)i.select()},30)}
 $('#dlgNo').onclick=()=>$('#dlg').close();
-function setTool(t){tool=t;ghost=null;drag=null;if(['pen','erase','line','rect','fill'].includes(t))sel.clear();$$('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('#hint').textContent=HINTS[t];syncCbar();draw()}
+function setTool(t){tool=t;ghost=null;drag=null;if(['pen','erase','line','rect','fill'].includes(t))sel.clear();$$('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(TOOLS.some(x=>x[0]===t))$('#fab i').innerHTML=ic(t);$('#hint').textContent=HINTS[t];syncCbar();draw()}
 function setMode(m){views[mode]=view;mode=m;sel.clear();csel=new Set();syncCbar();ghost=null;last=null;
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#faceSec').hidden=m!=='iso';$('#sizeSec').hidden=m!=='sq';ornSel=-1;
  view=views[m];if(!view){view=views[m]={x:0,y:0,s:28};fit()}if(tool==='paste')setTool('pen');done()}
 function setFace(f){face=f;$$('[data-face]').forEach(b=>b.classList.toggle('on',b.dataset.face===f));draw()}
-function setColor(c){color=c;$('#color').value=c;$$('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function setColor(c){color=c;$('#color').value=c;$$('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===c));$('#fab u').style.background=c}
 const closeMenus=()=>$$('.menu').forEach(m=>m.classList.remove('open'));
 const ACT={
  new:()=>ask('هر دو صفحهٔ مربعی و ایزومتریک پاک شوند؟',reset),
@@ -988,7 +1052,8 @@ const ACT={
  undo:()=>{const m=undo[mode].pop();if(m){redo[mode].push(stash());restore(m);sel.clear();done()}},
  redo:()=>{const m=redo[mode].pop();if(m){undo[mode].push(stash());restore(m);sel.clear();done()}},
  dark:()=>{const d=document.body.classList.toggle('dark');try{localStorage.setItem('kufi-theme',d?'dark':'light')}catch{}$('#bg').value=d?'#171c21':'#fbf8f1';if(color==='#12343b'&&d)setColor('#14b8a6');else if(color==='#14b8a6'&&!d)setColor('#12343b');draw()},
- panel:()=>{$('#side').classList.toggle('open')},
+ panel:()=>{const on=document.body.classList.contains('noside');setSide(on);setPref('side',on)},
+ rail:()=>{const on=document.body.classList.contains('norail');setRail(on);setPref('rail',on)},
  cAll:()=>{csel=new Set(cpts(fxGet([...cells().keys()],rv(),cr[mode])).map(q=>q[2]));syncCbar();draw()},
  cReset:()=>{if(csel.size)snapshot();csel.forEach(k=>cr[mode].delete(k));syncCbar();done()}, cOut:()=>setCornerDir(false), cIn:()=>setCornerDir(true), cNone:()=>{csel=new Set();syncCbar();draw()},
  zin:()=>zoom(1.25), zout:()=>zoom(.8), fit,
@@ -1012,7 +1077,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.a){ACT[b.dataset.a]();closeMenus()}
  if(b.dataset.mode)setMode(b.dataset.mode);
  if(b.dataset.face)setFace(b.dataset.face);
- if(b.dataset.t)setTool(b.dataset.t);
+ if(b.dataset.t){setTool(b.dataset.t);closeFly()}
  if(b.dataset.c)setColor(b.dataset.c);
   if(b.dataset.o){curOrn=b.dataset.o;if(orn[ornSel]){snapshot();orn[ornSel].s=curOrn;done()}renderOrnPal()}
  if(b.dataset.gs){const[a,c]=b.dataset.gs.split(',').map(Number);setSizes(a,c);done()}});
@@ -1020,6 +1085,15 @@ $('#rail').innerHTML=TOOLS.map(([t,i,n,k])=>`<button class="ic" data-t="${t}" ti
 $$('[data-i]').forEach(el=>el.innerHTML=ic(el.dataset.i));
 ['cr2','rnd','coreR','coreW','selCore'].forEach(id=>{let on=false;const el=$('#'+id);el.addEventListener('input',()=>{if(!on){on=true;snapshot()}});el.addEventListener('change',()=>on=false)});
 $('#pal').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
+$('#fly .cols').innerHTML=$('#pal').innerHTML;
+$('#fly .tools').innerHTML=TOOLS.map(([t,i,n])=>`<button data-t="${t}">${ic(t)}<span>${n}</span></button>`).join('');
+$('#fab').onclick=()=>{$('#fly').hidden=!$('#fly').hidden};
+$('#pin').onclick=()=>{setRail(true);setPref('rail',true)};
+$('#penOnly').checked=!!UI.pen;$('#penOnly').onchange=e=>setPref('pen',e.target.checked);
+setRail(UI.rail??!COARSE);setSide(UI.side??innerWidth>=1000);
+// stop Safari from zooming the whole page
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{localStorage.setItem(KEY,JSON.stringify(project()))}catch{}});
 $('#color').oninput=e=>setColor(e.target.value);
 ['grid','dash','major','guides','mirX','mirY','imgAlpha'].forEach(i=>$('#'+i).oninput=draw);
 $('#bg').oninput=done;
@@ -1042,7 +1116,7 @@ $('#recolor').onclick=()=>{if(!picked)return say('اول با قطره‌چکا�
  snapshot();let n=0;cells().forEach((v,k)=>{if(v===picked&&(!sel.size||sel.has(k))){cells().set(k,color);n++}});picked=color;$('#lastPick').style.color=color;done();say(n.toLocaleString('fa')+' خانه تغییر کرد.')};
 $('#fProj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)f.text().then(t=>{load(JSON.parse(t));curId=null;fit()}).catch(()=>say('این فایل پروژهٔ سقانگار2 نیست.'))};
 $('#fImg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const el=new Image(),r=new FileReader();
- el.onload=()=>{const[cx,cy]=toWorld(W()/2,Hh()/2),s=W()*.6/view.s/el.width;img={el,x:cx,y:cy,s,base:s,r:0};$('#imgSec').hidden=false;$('#side').classList.add('open');$('#imgScale').value=0;$('#imgRot').value=0;setTool('img')};
+ el.onload=()=>{const[cx,cy]=toWorld(W()/2,Hh()/2),s=W()*.6/view.s/el.width;img={el,x:cx,y:cy,s,base:s,r:0};$('#imgSec').hidden=false;setSide(true);$('#imgScale').value=0;$('#imgRot').value=0;setTool('img')};
  el.onerror=()=>say('تصویر خوانده نشد.');r.onload=()=>el.src=r.result;r.readAsDataURL(f)};
 $('#imgScale').oninput=e=>{img.s=img.base*Math.pow(2,e.target.value/100);draw()};
 $('#imgRot').oninput=e=>{img.r=+e.target.value;draw()};
