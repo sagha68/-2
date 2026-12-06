@@ -146,6 +146,14 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
 }
 @media(max-width:760px){aside{width:auto}header b{display:none}}
 @media(max-width:520px){header{flex-wrap:wrap}}
+#mypal{display:flex;flex-direction:column;gap:6px;width:100%}
+.mp{display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.mp .sw{width:24px;height:24px}
+.mp .x{min-height:0;padding:0 8px;color:var(--mute);margin-inline-start:auto;border:0}
+#palIn{flex:1;min-width:0;direction:ltr;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 8px;min-height:36px;user-select:text;-webkit-user-select:text}
+#fly .fpal{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;max-height:170px;overflow:auto}
+#fly .fpal .sw{width:28px;height:28px}
+#palIn{font-size:16px}
 </style>
 </head>
 <body>
@@ -190,7 +198,7 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
  <div id="stage">
   <canvas id="cv"></canvas>
   <button id="fab" title="ابزارها"><i></i><u></u></button>
-  <div id="fly" hidden><div class="tools"></div><div class="cols"></div><button id="pin">نوار ابزار ثابت</button></div>
+  <div id="fly" hidden><div class="tools"></div><div class="cols"></div><div class="fpal"></div><button id="pin">نوار ابزار ثابت</button></div>
   <div id="cbar" hidden><span id="cn"></span><button data-a="cOut" id="cOut" class="on" title="گرد به بیرون"><i data-i="corner"></i>بیرون</button><button data-a="cIn" id="cIn" title="گرد به داخل"><i data-i="cornerIn"></i>داخل</button><input type="range" id="cr2" min="0" max="100" step="any" value="0"><b id="cval"></b>
    <button class="ic" data-a="cAll" title="همهٔ گوشه‌ها"><i data-i="select"></i></button>
    <button class="ic" data-a="cReset" title="بازنشانی"><i data-i="rot"></i></button>
@@ -238,6 +246,10 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
   </details>
   <details class="sec" open><summary><i data-i="fill"></i>رنگ</summary>
    <div class="row" id="pal"></div>
+   <small style="color:var(--mute)">پالت‌های من</small>
+   <div id="mypal"></div>
+   <div class="row"><input type="text" id="palIn" style="flex:1 1 100%" placeholder="کدهای رنگ را اینجا بچسبانید" autocomplete="off" spellcheck="false"><button id="palAdd" style="flex:1">افزودن</button><button id="palFile" style="flex:1" title="وارد کردن فایل JSON پالت">JSON</button></div>
+   <input type="file" id="fPal" accept=".json,application/json" multiple hidden>
    <label><input type="color" id="color" value="#12343b"> رنگ</label>
    <label><input type="color" id="bg" value="#fbf8f1"> زمینه</label>
    <button id="recolor" style="width:100%" title="جایگزینی رنگ برداشته‌شده با رنگ فعلی"><span id="lastPick" style="color:var(--mute)">■</span><i data-i="rot"></i>جایگزینی رنگ</button>
@@ -251,6 +263,14 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
     <button class="ic" id="texFile" title="تصویر از سیستم"><i data-i="open"></i></button></div>
    <div class="sl"><span>اندازه</span><input type="range" id="texS" min="30" max="400" value="100"></div>
    <label><input type="checkbox" id="texOnly"> فقط رنگ فعلی</label>
+  </details>
+  <details class="sec"><summary><i data-i="image"></i>فرسودگی (گرد و غبار)</summary>
+   <label><input type="checkbox" id="grOn"> فعال</label>
+   <div class="sl"><span>مقدار</span><input type="range" id="grA" min="0" max="100" value="40"></div>
+   <div class="sl"><span>اندازه</span><input type="range" id="grS" min="40" max="300" value="100"></div>
+   <div class="sl"><span>خط‌وخش</span><input type="range" id="grK" min="0" max="100" value="30"></div>
+   <button id="grNew" style="width:100%">بافت جدید</button>
+   <small style="color:var(--mute)">در خروجی PNG اعمال می‌شود (در SVG نه).</small>
   </details>
   <details class="sec" id="cornerSec" open><summary><i data-i="corner"></i>گوشه و مغز خط</summary>
    <div class="sl"><span>گردی</span><input type="range" id="rnd" min="0" max="100" value="0"></div>
@@ -630,6 +650,38 @@ const ORN={sq:[],iso:[],po:[]};Object.defineProperty(globalThis,'orn',{get:()=>O
 let cr={sq:new Map(),iso:new Map(),po:new Map()},csel=new Set(),cm=new Map(),cq={sq:new Set(),iso:new Set(),po:new Set()},ornSel=-1,curOrn='eslimi'; // cm: shape colour -> core colour; cq: cells that carry a core line; orn: ornaments snapped on the core line
 const coreOf=c=>cm.get(c)||$('#coreC').value;
 const TX={id:'',cv:null};
+/* ---- فرسودگی: گرد و غبار و خط‌وخش ---- */
+const GR={on:false,a:40,s:100,k:30,seed:1};let grMaskC=null,grKey='',grOffC=null;
+function grRng(n){let t=n>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function grBox(){const keys=[...cells().keys()];if(!keys.length)return null;const[a,b,c,d]=bounds(keys);return{x:a-1,y:b-1,w:c-a+2,h:d-b+2}}
+function grMask(box,maxPx){
+ const km=Math.min(maxPx/Math.max(box.w,box.h),8),pw=Math.max(1,Math.ceil(box.w*km)),ph=Math.max(1,Math.ceil(box.h*km)),key=[pw,ph,GR.a,GR.s,GR.k,GR.seed].join();
+ if(grKey===key&&grMaskC)return grMaskC;
+ const c=document.createElement('canvas');c.width=pw;c.height=ph;const g=c.getContext('2d'),R=grRng(GR.seed*9973+17),A=GR.a/100,S=GR.s/100,area=box.w*box.h*900,u=v=>v*km/30;
+ g.lineCap='round';
+ const blots=[],nb=Math.min(400,Math.ceil(area/15000*(.3+A)));
+ for(let i=0;i<nb;i++){const x=R()*pw,y=R()*ph,r=u((6+R()*30)*S);blots.push([x,y,r]);
+  const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${A*(.1+R()*.3)})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+ const ns=Math.min(12000,Math.ceil(area/1000*A*10));
+ for(let i=0;i<ns;i++){let x=R()*pw,y=R()*ph;
+  if(blots.length&&R()<.5){const b=blots[Math.floor(R()*blots.length)];x=b[0]+(R()+R()+R()-1.5)*b[2]*1.5;y=b[1]+(R()+R()+R()-1.5)*b[2]*1.5}
+  const r=Math.max(.5,u((.25+Math.pow(R(),3)*2.2)*S));g.fillStyle=`rgba(0,0,0,${.35+R()*.65})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ const nk=Math.min(300,Math.ceil(area/8000*GR.k/100*3));
+ for(let i=0;i<nk;i++){const x=R()*pw,y=R()*ph,len=u(15+R()*160),an=R()*Math.PI,ex=x+Math.cos(an)*len,ey=y+Math.sin(an)*len,bend=(R()-.5)*len*.25;
+  g.strokeStyle=`rgba(0,0,0,${.45+R()*.55})`;g.lineWidth=Math.max(.6,u((.25+R()*.6)*S));
+  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+ex)/2-Math.sin(an)*bend,(y+ey)/2+Math.cos(an)*bend,ex,ey);g.stroke()}
+ grKey=key;grMaskC=c;return c}
+function grPaint(g,box,fn,maxPx,temp){
+ const cv=g.canvas,t=g.getTransform(),m=grMask(box,maxPx),off=temp?document.createElement('canvas'):(grOffC||(grOffC=document.createElement('canvas')));
+ if(off.width!==cv.width||off.height!==cv.height){off.width=cv.width;off.height=cv.height}
+ const o=off.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,off.width,off.height);
+ o.setTransform(t);fn(o);
+ o.globalCompositeOperation='destination-out';o.drawImage(m,box.x,box.y,box.w,box.h);o.globalCompositeOperation='source-over';
+ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(off,0,0);g.restore();
+ if(temp)off.width=off.height=0}
+function grLoad(g){g=g&&typeof g==='object'?g:{};const n=(v,lo,hi,d)=>{v=+v;return isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+ Object.assign(GR,{on:!!g.on,a:n(g.a,0,100,40),s:n(g.s,40,300,100),k:n(g.k,0,100,30),seed:Math.floor(+g.seed)||1});
+ if($('#grOn')){$('#grOn').checked=GR.on;$('#grA').value=GR.a;$('#grS').value=GR.s;$('#grK').value=GR.k}}
 const unit=()=>mode==='sq'?Math.min(SZ[0],SZ[1])/30:mode==='po'?Math.min(PO.a,PO.b)/30*PO.k/100:Math.min(IS[0],IS[1],JS[0],JS[1])/30;
 const coreW=()=>$('#coreW').value/100*(mode==='iso'?H*unit():unit());
 const rmax=()=>Math.SQRT2*(mode==='sq'?Math.max(SZ[0],SZ[1])/30:mode==='po'?Math.max(PO.a,PO.b)/30*PO.k/100:Math.max(IS[0],IS[1],JS[0],JS[1])/30);
@@ -977,7 +1029,7 @@ function render(){syncSel();syncCore();const d=devicePixelRatio||1,w=W(),h=Hh();
  ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);ctx.rotate(vr());
  if(img){ctx.save();ctx.globalAlpha=1;ctx.translate(img.x,img.y);ctx.rotate(img.r*Math.PI/180);ctx.scale(img.s,img.s);ctx.drawImage(img.el,-img.el.width/2,-img.el.height/2);ctx.restore()}
  drawGuides(w,h);
- ctx.globalAlpha=img?1-$('#imgAlpha').value/130:1;paintFx(ctx,cells(),view.s);ctx.globalAlpha=1;
+ ctx.globalAlpha=img?1-$('#imgAlpha').value/130:1;{const gb=GR.on&&grBox();if(gb)grPaint(ctx,gb,o=>paintFx(o,cells(),view.s),2048);else paintFx(ctx,cells(),view.s)}ctx.globalAlpha=1;
  if($('#grid').checked&&(mode==='po'||view.s*(mode==='sq'?Math.min(SZ[0],SZ[1])/30:1)>5))drawGrid(w,h);
  // axes for symmetry
  const[x0,y0]=toWorld(0,0),[x1,y1]=toWorld(w,h);
@@ -1150,7 +1202,7 @@ cv.addEventListener('pointerleave',()=>{hover=null;draw()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...pos(e))},{passive:false});
 
 /* ---------- storage and files ---------- */
-const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
+const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,gr:{...GR},to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
 let saveT;
 function done(){cleanErased();sv=[$('#rnd').value,$('#coreR').value,$('#coreW').value];draw();clearTimeout(saveT);saveT=setTimeout(persist,600)}
 addEventListener('pagehide',()=>persist());
@@ -1177,6 +1229,7 @@ function load(o){
   if(o.tx==='file'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.txd||'')){const el=new Image();TX.id='file';$('#tex').value='file';
    el.onload=()=>{const c=document.createElement('canvas');c.width=el.width;c.height=el.height;c.getContext('2d').drawImage(el,0,0);if(TX.id==='file'){TX.cv=c;draw()}};el.src=o.txd}
   $('#texS').value=Math.min(400,Math.max(30,+o.ts||100));$('#texOnly').checked=!!o.to}
+  grLoad(o.gr);
  if(o.fx){const f=o.fx;$('#rnd').value=Math.min(100,Math.max(0,+f.r||0));$('#core').checked=!!f.core;if(/^#[0-9a-f]{6}$/i.test(f.cc))$('#coreC').value=f.cc;$('#coreW').value=Math.min(60,Math.max(2,+f.cw||12));$('#coreR').value=Math.min(100,Math.max(0,+f.cR||0))}
  {const okS=a=>Array.isArray(a)&&a.length===2&&a.every(v=>Number.isFinite(v)&&v>=4&&v<=600);setSizes(...(okS(o.gs)?o.gs:[30,30]),true,'sq');setSizes(...(okS(o.gi)?o.gi:[30,30]),true,'iso')}
  edReset();cq.sq.forEach(k=>boards.sq.has(k)||cq.sq.delete(k));[...cr.sq.keys()].forEach(k=>k[0]==='c'&&k.includes(',')&&!boards.sq.has(k.slice(1))&&cr.sq.delete(k));
@@ -1194,9 +1247,9 @@ function exportPNG(){const s=exportSet();if(!s)return;
  const k=Math.min(+$('#res').value,8000/s.w,8000/s.h,Math.sqrt((COARSE?16e6:32e6)/(s.w*s.h)));
  const c=document.createElement('canvas');c.width=Math.ceil(s.w*k);c.height=Math.ceil(s.h*k);const g=c.getContext('2d');
  if(!$('#transp').checked){g.fillStyle=$('#bg').value;g.fillRect(0,0,c.width,c.height)}
- g.scale(k,k);g.translate(-s.x,-s.y);paintFx(g,s.keys.map(x=>[x,cells().get(x)]),k);
+ g.scale(k,k);g.translate(-s.x,-s.y);{const ents=s.keys.map(x=>[x,cells().get(x)]);if(GR.on)grPaint(g,s,o=>paintFx(o,ents,k),COARSE?3072:4096,true);else paintFx(g,ents,k)}
  c.toBlob(b=>b?saveFile('kufi.png',b):say('ساخت تصویر ممکن نشد؛ کیفیت کمتری انتخاب کنید.'))}
-function exportSVG(){const s=exportSet();if(!s)return;const n=v=>+v.toFixed(4),by={};
+function exportSVG(){const s=exportSet();if(!s)return;if(GR.on)say('فرسودگی فقط در خروجی PNG اعمال می‌شود.');const n=v=>+v.toFixed(4),by={};
  for(const k of s.keys)(by[cells().get(k)]||=[]).push('M'+poly(k).map(p=>n(p[0])+' '+n(p[1])).join('L')+'Z');
  let out=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${n(s.x)} ${n(s.y)} ${n(s.w)} ${n(s.h)}" width="${Math.round(s.w*20)}" height="${Math.round(s.h*20)}">`;
  if(!$('#transp').checked)out+=`<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}" fill="${$('#bg').value}"/>`;
@@ -1238,7 +1291,7 @@ function projSubset(keys){const o=project(),S=new Set(keys);
  o.os=Object.fromEntries(Object.entries(o.os).filter(([id])=>mine.some(a=>a.s===id)));return o}
 const askName=(title,def,fn,extra='')=>ask(`<h3>${title}</h3><input class="txt" id="nm" maxlength="40" value="${esc(def)}">${extra}`,()=>fn($('#nm').value.trim()||def));
 function reset(){cr={sq:new Map(),iso:new Map(),po:new Map()};cm=new Map();cq={sq:new Set(),iso:new Set(),po:new Set()};ORN.sq=[];ORN.iso=[];ORN.po=[];ornSel=-1;csel=new Set();syncCbar();boards={sq:new Map(),iso:new Map(),po:new Map()};undo={sq:[],iso:[],po:[]};redo={sq:[],iso:[],po:[]};sel.clear();img=null;$('#imgSec').hidden=true;
- PO={n:48,h:4,r:12,a:30,b:30,c:30,d:30,k:100,v:0};syncPol();setSizes(30,30,true,'sq');setSizes(30,30,true,'iso');TX.id='';TX.cv=null;$('#tex').value='';$('#rnd').value=0;$('#coreR').value=0;$('#coreW').value=12;$('#core').checked=false}
+ PO={n:48,h:4,r:12,a:30,b:30,c:30,d:30,k:100,v:0};syncPol();setSizes(30,30,true,'sq');setSizes(30,30,true,'iso');TX.id='';TX.cv=null;$('#tex').value='';grLoad();$('#rnd').value=0;$('#coreR').value=0;$('#coreW').value=12;$('#core').checked=false}
 const showHome=()=>{if(!persist())return;closeMenus();closeFly();renderHome();$('#home').hidden=false};
 const hideHome=()=>{$('#home').hidden=true;resize()};
 function openProj(id){persist();
@@ -1363,6 +1416,33 @@ $$('[data-i]').forEach(el=>el.innerHTML=ic(el.dataset.i));
 ['cr2','rnd','coreR','coreW','selCore'].forEach(id=>{let on=false;const el=$('#'+id);el.addEventListener('input',()=>{if(!on){on=true;snapshot()}});el.addEventListener('change',()=>on=false)});
 $('#pal').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('');
 $('#fly .cols').innerHTML=$('#pal').innerHTML;
+const grSync=()=>{GR.on=$('#grOn').checked;GR.a=+$('#grA').value;GR.s=+$('#grS').value;GR.k=+$('#grK').value;done()};
+['grOn','grA','grS','grK'].forEach(i=>$('#'+i).oninput=grSync);
+$('#grNew').onclick=()=>{GR.seed=Math.floor(Math.random()*1e6)+1;GR.on=true;$('#grOn').checked=true;done()};
+
+/* ---- پالت‌های من (از اکستنشن Palette Picker) ---- */
+const PALK='kufi-pals';let PALS=[];
+try{PALS=JSON.parse(localStorage.getItem(PALK)||'[]');if(!Array.isArray(PALS))PALS=[]}catch{}
+const savePals=()=>{try{localStorage.setItem(PALK,JSON.stringify(PALS))}catch{say('حافظه پر است.')}};
+const palHexes=t=>[...String(t).matchAll(/#?\b([0-9a-f]{6})\b/gi)].map(m=>'#'+m[1].toLowerCase());
+function renderPals(){
+ $('#mypal').innerHTML=PALS.map((p,i)=>`<div class="mp">${p.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button class="x" data-pdel="${i}" title="حذف پالت">×</button></div>`).join('');
+ $('#fly .fpal').innerHTML=PALS.map(p=>`<div class="mp">${p.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>`).join('');
+ $$('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===color))}
+function addPal(list){list=[...new Set(list)].slice(0,12);if(!list.length)return false;
+ PALS=PALS.filter(p=>p.join()!==list.join());PALS.unshift(list);PALS=PALS.slice(0,40);savePals();renderPals();return true}
+function addFromText(){const el=$('#palIn');if(addPal(palHexes(el.value))){el.value='';say('پالت اضافه شد.')}else if(el.value.trim())say('کد رنگی پیدا نشد (مثل #2A9D8F).')}
+$('#palAdd').onclick=addFromText;
+$('#palIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')addFromText()};
+$('#palIn').onpaste=()=>setTimeout(addFromText);
+$('#mypal').onclick=e=>{const d=e.target.closest('[data-pdel]');if(!d)return;PALS.splice(+d.dataset.pdel,1);savePals();renderPals()};
+$('#palFile').onclick=()=>$('#fPal').click();
+$('#fPal').onchange=async e=>{const files=[...e.target.files];e.target.value='';let n=0;
+ for(const f of files){try{const t=await f.text();let l=[];
+  try{const j=JSON.parse(t);l=(Array.isArray(j)?j:j.colors||[]).map(c=>typeof c==='string'?c:c&&c.hex).filter(Boolean).flatMap(palHexes)}catch{l=palHexes(t)}
+  if(addPal(l))n++}catch{}}
+ say(n?n.toLocaleString('fa')+' پالت اضافه شد.':'پالتی در فایل پیدا نشد.')};
+renderPals();
 $('#fly .tools').innerHTML=TOOLS.map(([t,i,n])=>`<button data-t="${t}">${ic(t)}<span>${n}</span></button>`).join('');
 $('#fab').onclick=()=>{$('#fly').hidden=!$('#fly').hidden};
 $('#pin').onclick=()=>{setRail(true);setPref('rail',true)};
