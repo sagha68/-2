@@ -251,6 +251,17 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
    <button id="toIso" style="width:100%" title="انتقال طرح مربعی به این وجه"><i data-i="iso"></i>انتقال طرح</button>
    <button id="toIso2" style="width:100%" title="نیمهٔ چپ طرح مربعی روی وجه چپ و نیمهٔ راست روی وجه راست، از وسط به هم می‌رسند"><i data-i="iso"></i>انتقال به دو وجه (از وسط)</button>
   </details>
+  <details class="sec" id="headSec" open><summary><i data-i="star"></i>سر شکل</summary>
+   <small style="color:var(--mute)">شکل را با ابزار انتخاب، انتخاب کنید؛ سر روی انتهای خط‌های تک‌خانه‌ای (مثل الف) گذاشته می‌شود.</small>
+   <div style="display:flex;justify-content:center"><svg id="headPrev" viewBox="-.15 -.1 2.2 3.5" style="width:54px;height:84px;color:var(--ac,#0f766e)"></svg></div>
+   <small style="color:var(--mute)">سمت بال</small>
+   <div class="row" id="headSide"><button data-w="out" class="on">بیرونی</button><button data-w="L">چپ</button><button data-w="R">راست</button></div>
+   <small style="color:var(--mute)">روی کدام انتهاها</small>
+   <div class="row" id="headDir"><button data-d="u" class="on" title="بالا">↑</button><button data-d="d" title="پایین">↓</button><button data-d="l" title="چپ">←</button><button data-d="r" title="راست">→</button></div>
+   <button id="headGo" class="on" style="width:100%">افزودن سر</button>
+   <button id="headDel" style="width:100%">حذف سر از انتخاب</button>
+   <small style="color:var(--mute)">مغز خط دست‌نخورده می‌ماند و سر فقط ظاهر شکل را کامل می‌کند.</small>
+  </details>
   <details class="sec" open><summary><i data-i="fill"></i>رنگ</summary>
    <div class="row" id="pal"></div>
    <button id="wheelTog" style="width:100%"><i data-i="fill"></i>طیف رنگ (نامحدود)</button>
@@ -466,7 +477,7 @@ function shadeColor(c){
 
 /* ---------- editing ---------- */
 let sv=['0','0','12'],multi=false;const ADD=e=>e.shiftKey||e.ctrlKey||e.metaKey||multi;
-function extras(m){m.q=new Set(cq[mode]);m.o=orn.map(o=>({...o}));m.r=new Map(cr[mode]);m.cm=new Map(cm);m.s=sv.slice();return m}
+function extras(m){m.q=new Set(cq[mode]);m.o=orn.map(o=>({...o}));m.hd=hd.map(h=>({...h}));m.r=new Map(cr[mode]);m.cm=new Map(cm);m.s=sv.slice();return m}
 function snapshot(){const m=extras(new Map(cells()));undo[mode].push(m);if(undo[mode].length>100)undo[mode].shift();redo[mode]=[]}
 // edit bookkeeping: what must be cleaned up when the current stroke ends (see done)
 const ED={gone:new Set(),owners:null,verts:null};
@@ -482,6 +493,7 @@ function fill1(k,c,core){const m=cells();
  if(!m.has(k)&&(core??coreFor([k])))cq[mode].add(k); // follow the shape being edited; a separate new shape follows the switch
  m.set(k,c)}
 function cleanErased(){if(!ED.gone.size)return edReset();
+ hd=hd.filter(h=>!(ED.gone.has(h.k)&&!cells().has(h.k)));
  orn=orn.filter(o=>{const k=ED.owners.get(o);return!(ED.gone.has(k)&&!cells().has(k))});ornSel=-1;
  const still=verts(cells().keys());verts(ED.gone).forEach(v=>still.has(v)||cr[mode].delete(v));edReset()}
 function put(k,c,core){const m=cells(),pm=$('#paintMode').value;
@@ -507,7 +519,9 @@ function lineKeys(a,b){if(mode==='po'){const a0=pAng(...a),r0=Math.hypot(...a),r
 function neighbors(k){if(mode==='po'){const[r,s]=k.split(',').map(Number);return[[r+1,s],[r-1,s],[r,s+1],[r,s-1]].filter(p=>p[0]>=0&&p[0]<PO.r).map(p=>pKey(...p))}const p=k.split(',').map(Number),suf=k.slice(base(k).length),add=a=>a.join(',')+suf;
  if(mode==='sq'){const[x,y]=p;return[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].map(add)}
  const[i,j,t]=p;return(t?[[i,j,0],[i-1,j,0],[i,j+1,0]]:[[i,j,1],[i+1,j,1],[i,j-1,1]]).map(add)}
-function bounds(keys){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k of keys)for(const[x,y]of poly(k)){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]}
+function bounds(keys){keys=[...keys];let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k of keys)for(const[x,y]of poly(k)){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+ if(mode==='sq'&&hd.length){const S=new Set(keys);for(const h of hd)if(S.has(h.k)){const g=headGeom(h);if(g){a=Math.min(a,g.box[0]);b=Math.min(b,g.box[1]);c=Math.max(c,g.box[2]);d=Math.max(d,g.box[3])}}}
+ return[a,b,c,d]}
 function gbounds(keys){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k of keys){const[x,y]=k.split(',').map(Number);if(x<a)a=x;if(y<b)b=y;if(x+1>c)c=x+1;if(y+1>d)d=y+1}return[a,b,c,d]}
 function component(k){const m=cells(),seen=new Set([k]),q=[k];while(q.length){const c=q.pop();for(const n of neighbors(c))if(!seen.has(n)&&m.has(n)){seen.add(n);q.push(n)}}return seen}
 function flood(start){const m=cells(),from=m.get(start);
@@ -535,20 +549,20 @@ const anchors=k=>mode==='po'?polarAnchors(k):mode==='sq'?poly(k).map(ck):[...pol
 const verts=keys=>new Set([...keys].flatMap(anchors));
 function liftPo(keys){const ov=cr.po,S=new Set(keys),lines=new Set(keys.flatMap(polarAnchors));
  return{keys,items:keys.map(k=>[k,cells().get(k)]),q:keys.filter(k=>cq.po.has(k)),core:keys.filter(k=>ov.has('c'+k)).map(k=>[k,ov.get('c'+k)]),
-  cr:[...lines].filter(l=>ov.has(l)).map(l=>[l,ov.get(l)]),orn:orn.flatMap(a=>{const k=ornKey(a);return S.has(k)?[{...a,cell:k,src:a}]:[]})}}
+  cr:[...lines].filter(l=>ov.has(l)).map(l=>[l,ov.get(l)]),orn:orn.flatMap(a=>{const k=ornKey(a);return S.has(k)?[{...a,cell:k,src:a}]:[]}),hd:[]}}
 // key maps cells, line maps corner grid lines; flipX / flipY mirror an ornament inside its cell
 function mapPo(pc,key,line,flipX,flipY,turnOrn=o=>o){return{key,items:pc.items.map(([k,v])=>[key(k),v]),q:pc.q.map(key),core:pc.core.map(([k,r])=>[key(k),r]),
  cr:pc.cr.map(([l,r])=>{const[i,j]=line(...l.split('_').map(Number));return[cn(i)+'_'+j,r]}),
  orn:pc.orn.map(a=>{const[r,s]=key(a.cell).split(',').map(Number),fx=a.x-Math.floor(a.x),fy=a.y-Math.floor(a.y);
-  return turnOrn({s:a.s,x:s+(flipX?1-fx:fx),y:-(r+1)+(flipY?1-fy:fy),z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0})})}}
+  return turnOrn({s:a.s,x:s+(flipX?1-fx:fx),y:-(r+1)+(flipY?1-fy:fy),z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0})}),hd:[]}}
 function lift(list){if(mode==='po')return liftPo(list.filter(k=>cells().has(k)));
  const keys=list.filter(k=>cells().has(k)),S=new Set(keys),ov=cr[mode],pts=new Map(),core=[],rel=(p,o)=>toG([p[0]-o[0],p[1]-o[1]]);
  for(const k of keys){const o=offOf(k);for(const p of poly(k))if(ov.has(ck(p)))pts.set(ck(p),[rel(p,o),ov.get(ck(p)),o]);if(mode==='iso')for(const p of emid(k)){const id='c'+ck(p);if(ov.has(id))pts.set(id,[rel(p,o),ov.get(id),o,'c'])}if(mode==='sq'&&ov.has('c'+k))core.push([k,ov.get('c'+k)])}
  return{keys,items:keys.map(k=>[k,cells().get(k)]),q:keys.filter(k=>cq[mode].has(k)),core,cr:[...pts.values()],
-  orn:orn.flatMap(a=>{const k=ornKey(a);if(!S.has(k))return[];const off=offOf(k);return[{...a,off,g:rel([a.x,a.y],off),src:a}]})}}
+  orn:orn.flatMap(a=>{const k=ornKey(a);if(!S.has(k))return[];const off=offOf(k);return[{...a,off,g:rel([a.x,a.y],off),src:a}]}),hd:hd.filter(h=>S.has(h.k)).map(h=>({...h,cell:h.k,src:h}))}}
 // new place of a piece: key maps cells, pt maps (grid coordinates, old offset) to world points, turnOrn adjusts an ornament
-const mapPiece=(pc,key,pt,turnOrn=o=>o)=>({key,items:pc.items.map(([k,v])=>[key(k),v]),q:pc.q.map(key),core:pc.core.map(([k,r])=>[key(k),r]),
- cr:pc.cr.map(([g,r,o,pre])=>[pt(g,o),r,pre]),orn:pc.orn.map(a=>{const[x,y]=pt(a.g,a.off);return turnOrn({s:a.s,x,y,z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0})})});
+const mapPiece=(pc,key,pt,turnOrn=o=>o,turnHd=h=>h)=>({key,items:pc.items.map(([k,v])=>[key(k),v]),q:pc.q.map(key),core:pc.core.map(([k,r])=>[key(k),r]),
+ cr:pc.cr.map(([g,r,o,pre])=>[pt(g,o),r,pre]),orn:pc.orn.map(a=>{const[x,y]=pt(a.g,a.off);return turnOrn({s:a.s,x,y,z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0})}),hd:(pc.hd||[]).map(h=>turnHd({t:h.t,k:key(h.cell),dx:h.dx,dy:h.dy,wx:h.wx,wy:h.wy}))});
 const at=(g,o)=>{const[x,y]=fromG(g);return[x+o[0],y+o[1]]};
 // move a piece from world point a to b: whole cells when snapping (back onto the grid), freely otherwise
 function movePiece(pc,a,b){
@@ -559,19 +573,19 @@ function movePiece(pc,a,b){
   return mapPiece(pc,k=>shiftKey(base(k),total(offOf(k))),(g,o)=>{const t=total(o);return fromG([g[0]+t[0],g[1]+t[1]])})}
  const q=v=>Math.round(v*64)/64,dx=q(b[0]-a[0]),dy=q(b[1]-a[1]),to=o=>[o[0]+dx,o[1]+dy];
  return mapPiece(pc,k=>withOff(base(k),to(offOf(k))),(g,o)=>at(g,to(o)))}
-function removePiece(pc,keys=pc.keys){const ov=cr[mode],gone=new Set(pc.orn.map(a=>a.src));orn=orn.filter(o=>!gone.has(o));ornSel=-1;
+function removePiece(pc,keys=pc.keys){const ov=cr[mode],gone=new Set(pc.orn.map(a=>a.src));orn=orn.filter(o=>!gone.has(o));ornSel=-1;{const hs=new Set((pc.hd||[]).map(h=>h.src)),ks=new Set(keys);hd=hd.filter(h=>!hs.has(h)&&!ks.has(h.k))}
  keys.forEach(k=>{cells().delete(k);cq[mode].delete(k);ov.delete('c'+k)});
  const still=verts(cells().keys());verts(keys).forEach(v=>still.has(v)||ov.delete(v))}
 function addPiece(n){const ov=cr[mode],keys=n.items.map(e=>e[0]),still=verts(cells().keys());
  verts(keys).forEach(v=>still.has(v)||ov.delete(v)); // no leftover radius under the piece
  keys.forEach(k=>{cq[mode].delete(k);ov.delete('c'+k)});
  n.items.forEach(([k,v])=>cells().set(k,v));n.q.forEach(k=>cq[mode].add(k));
- n.cr.forEach(([p,r,pre])=>ov.set((pre||'')+(typeof p==='string'?p:ck(p)),r));n.core.forEach(([k,r])=>ov.set('c'+k,r));orn.push(...n.orn.map(o=>({...o})))}
+ n.cr.forEach(([p,r,pre])=>ov.set((pre||'')+(typeof p==='string'?p:ck(p)),r));n.core.forEach(([k,r])=>ov.set('c'+k,r));orn.push(...n.orn.map(o=>({...o})));{const ks=new Set(keys);hd=hd.filter(h=>!ks.has(h.k));hd.push(...(n.hd||[]).map(h=>({...h})))}}
 // draws a piece in its finished form (drag / paste preview) without touching the design
 let ghostCache={s:null};
-function paintPiece(c,n,s){const keep=[boards[mode],cr[mode],cq[mode],orn,fxCache];
- boards[mode]=new Map(n.items);cr[mode]=new Map([...n.cr.map(([p,r,pre])=>[(pre||'')+(typeof p==='string'?p:ck(p)),r]),...n.core.map(([k,r])=>['c'+k,r])]);cq[mode]=new Set(n.q);orn=n.orn;fxCache=ghostCache;
- try{paintFx(c,cells(),s)}finally{ghostCache=fxCache;[boards[mode],cr[mode],cq[mode],orn,fxCache]=keep}}
+function paintPiece(c,n,s){const keep=[boards[mode],cr[mode],cq[mode],orn,fxCache,hd];
+ boards[mode]=new Map(n.items);cr[mode]=new Map([...n.cr.map(([p,r,pre])=>[(pre||'')+(typeof p==='string'?p:ck(p)),r]),...n.core.map(([k,r])=>['c'+k,r])]);cq[mode]=new Set(n.q);orn=n.orn;hd=n.hd||[];fxCache=ghostCache;
+ try{paintFx(c,cells(),s)}finally{ghostCache=fxCache;[boards[mode],cr[mode],cq[mode],orn,fxCache,hd]=keep}}
 function copy(){if(!sel.size)return say('ابتدا شکلی را انتخاب کنید.');
  const pc=lift([...sel]);if(!pc.keys.length)return;
  const[a,b,c,d]=bounds(pc.keys);let at=[(a+c)/2,(b+d)/2];
@@ -581,7 +595,7 @@ function del(){if(!sel.size)return;snapshot();removePiece(lift([...sel]),[...sel
 function transform(kind){if(mode==='iso'&&!isoEven())return say('با اندازهٔ نابرابر، چرخش و قرینه در گرید ایزومتریک ممکن نیست.');const keys=targets();if(!keys.length)return;
  const filled=keys.filter(k=>cells().has(k));if(!filled.length)return;
  const pc=lift(filled);snapshot();
- let key,pt,turnOrn;
+ let key,pt,turnOrn,turnHd;
  if(mode==='po'){const h=PO.n/2,u=PO.c===PO.d; // uneven sizes: turn by a pair of cells, mirror about the middle of a cell
   key=k=>{const[r,s]=k.split(',').map(Number);return pKey(r,kind==='rot'?s+(u?1:2):kind==='flipH'?(u?-1-s:-s):(u?h-1-s:h-s))};
   const step=u?1:2,line=(i,j)=>[kind==='rot'?i+step:kind==='flipH'?(u?-i:1-i):(u?h-i:h+1-i),j];
@@ -595,6 +609,7 @@ function transform(kind){if(mode==='iso'&&!isoEven())return say('با انداز
   key=k=>{const[x,y]=k.split(',').map(Number),[a,b]=T(x+.5,y+.5);return withOff((a-.5)+','+(b-.5),offOf(k))};
   pt=(g,o)=>at(T(...g),o);
   turnOrn=o=>{if(kind==='rot')o.r+=90;else{o.r=(kind==='flipH'?0:180)-o.r;o.m^=1}o.r=((o.r+180)%360+360)%360-180;return o};
+  turnHd=h=>{const f=kind==='rot'?(a,b)=>[-b,a]:kind==='flipH'?(a,b)=>[-a,b]:(a,b)=>[a,-b];[h.dx,h.dy]=f(h.dx,h.dy).map(v=>v||0);[h.wx,h.wy]=f(h.wx,h.wy).map(v=>v||0);return h};
  }else{
   // rotate 60 degrees or mirror about the lattice point nearest the middle
   const[a,b,c,d]=bounds(filled.map(base)),o=unlat((a+c)/2,(b+d)/2).map(Math.round),[ox,oy]=lat(...o);
@@ -604,7 +619,7 @@ function transform(kind){if(mode==='iso'&&!isoEven())return say('با انداز
   key=k=>withOff(gridKey(...f(...center(base(k)))),offOf(k));pt=(g,off)=>{const[x,y]=f(...fromG(g));return[x+off[0],y+off[1]]};
   turnOrn=o=>{if(kind==='rot')o.r+=60;else{o.r=(kind==='flipH'?0:180)-o.r;o.m^=1}o.r=((o.r+180)%360+360)%360-180;return o};
  }
- const n=mapPiece(pc,key,pt,turnOrn);removePiece(pc);addPiece(n);
+ const n=mapPiece(pc,key,pt,turnOrn,turnHd);removePiece(pc);addPiece(n);
  if(sel.size)sel=new Set(n.items.map(e=>e[0]));done()}
 function invert(){const keys=targets();if(!keys.length)return;
  let list=keys;
@@ -675,7 +690,37 @@ function squareToCorner(){
  say(w%2?'تعداد ستون‌ها فرد است؛ ستون وسط به وجه چپ رفت.':'طرح از وسط نصف شد: نیمهٔ چپ روی وجه چپ و نیمهٔ راست روی وجه راست.')}
 /* ---------- effects: rounded corners (global + per corner), core line, texture ---------- */
 const ck=p=>Math.round(p[0]*1e4)+'_'+Math.round(p[1]*1e4);
-const ORN={sq:[],iso:[],po:[]};Object.defineProperty(globalThis,'orn',{get:()=>ORN[mode],set:v=>{ORN[mode]=v}}); // `orn` = ornaments of the active grid
+const ORN={sq:[],iso:[],po:[]};Object.defineProperty(globalThis,'orn',{get:()=>ORN[mode],set:v=>{ORN[mode]=v}});
+/* ---------- سر شکل: سر منحنی برداری که روی انتهای خط‌های تک‌خانه‌ای می‌نشیند ----------
+   شکل نمونه از روی تصویر مرجع با چهار-پنج منحنی بزیه برازش شده است (خطای بیشینه ≈ ۲٫۷٪ پهنای ساقه).
+   مختصات محلی: u = عرض (۰ لبهٔ صاف، ۱ لبهٔ دیگر ساقه)، v = طول رو به بیرون؛ واحد: پهنای ساقه. شروع منحنی (۱،۰). */
+const HEADS={palm:{n:'نخلی',C:[[[1.0,0.6888],[1.8485,0.7217],[1.904,0.8102]],[[1.8142,1.4565],[0.879,1.6829],[0.878,1.6847]],[[0.9156,1.8204],[1.0017,1.9043],[0.9932,2.0576]],[[0.9729,2.4229],[0.5081,2.6895],[0.2829,2.9288]],[[0.1798,3.0383],[0.1066,3.1795],[0.0,3.278]]]}};
+const HD={sq:[],iso:[],po:[]};Object.defineProperty(globalThis,'hd',{get:()=>HD[mode],set:v=>{HD[mode]=v}});
+const readHd=(l,board)=>(Array.isArray(l)?l:[]).filter(h=>h&&HEADS[h.t]&&typeof h.k==='string'&&/^-?\d+,-?\d+$/.test(h.k)&&board.has(h.k)
+ &&[h.dx,h.dy,h.wx,h.wy].every(v=>v===0||v===1||v===-1)&&Math.abs(h.dx)+Math.abs(h.dy)===1&&Math.abs(h.wx)+Math.abs(h.wy)===1&&h.dx*h.wx+h.dy*h.wy===0)
+ .map(h=>({t:h.t,k:h.k,dx:h.dx,dy:h.dy,wx:h.wx,wy:h.wy}));
+// هندسهٔ یک سر در مختصات جهان: مسیر SVG و کادر دربرگیرنده؛ اگر سر قابل نمایش نباشد null
+function headGeom(h){
+ if(mode!=='sq'||!HEADS[h.t]||!cells().has(h.k)||cells().has(shiftKey(h.k,[h.dx,h.dy])))return null;
+ const p=poly(h.k),xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+  W=Math.abs(h.wx)*(x1-x0)+Math.abs(h.wy)*(y1-y0),L=Math.abs(h.dx)*(x1-x0)+Math.abs(h.dy)*(y1-y0),
+  Ox=(x0+x1)/2+h.dx*L/2-h.wx*W/2,Oy=(y0+y1)/2+h.dy*L/2-h.wy*W/2,m=L/W,f=n=>+n.toFixed(4);
+ let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
+ const T=(u,v)=>{const X=Ox+h.wx*u*W+h.dx*v*W,Y=Oy+h.wy*u*W+h.dy*v*W;bx0=Math.min(bx0,X);by0=Math.min(by0,Y);bx1=Math.max(bx1,X);by1=Math.max(by1,Y);return f(X)+' '+f(Y)};
+ // پایه: یک خانهٔ کامل به‌سمت داخل ساقه، تا گوشه‌های گردشدهٔ انتها پوشیده شوند
+ let d='M'+T(0,-m)+'L'+T(1,-m)+'L'+T(1,0);
+ for(const[a,b,e]of HEADS[h.t].C)d+='C'+T(...a)+' '+T(...b)+' '+T(...e);
+ d+='L'+T(0,-m)+'Z';
+ return{d,box:[bx0,by0,bx1,by1]}}
+function paintHeads(c,entries,s,pat){if(mode!=='sq'||!hd.length)return;
+ const col=new Map(entries),tOn=$('#texOnly').checked;
+ for(const h of hd){const cl=col.get(h.k);if(!cl)continue;const g=headGeom(h);if(!g)continue;
+  const P=new Path2D(g.d);c.fillStyle=c.strokeStyle=pat&&(!tOn||cl===color)?pat:cl;c.fill(P);c.lineWidth=.6/s;c.stroke(P)}}
+function headsSVG(keys,F){if(mode!=='sq'||!hd.length)return'';const S=new Set(keys);let o='';
+ for(const h of hd){if(!S.has(h.k))continue;const g=headGeom(h);if(!g)continue;const cl=F(cells().get(h.k));o+=`<path fill="${cl}" stroke="${cl}" stroke-width="0.02" d="${g.d}"/>`}
+ return o}
+
+ // `orn` = ornaments of the active grid
 let cr={sq:new Map(),iso:new Map(),po:new Map()},csel=new Set(),cm=new Map(),cq={sq:new Set(),iso:new Set(),po:new Set()},ornSel=-1,curOrn='eslimi'; // cm: shape colour -> core colour; cq: cells that carry a core line; orn: ornaments snapped on the core line
 const coreOf=c=>cm.get(c)||$('#coreC').value;
 const TX={id:'',cv:null};
@@ -1004,13 +1049,14 @@ function texPat(c,keys){if(!TX.cv||!keys.length)return null;const g=texGeom(keys
  p.setTransform(new DOMMatrix().translate(g.x,g.y).scale(g.k));return p}
 function paintFx(c,entries,s,part){const R=rv(),ov=cr[mode],rd=R>0||ov.size>0,core=cq[mode].size>0;
  if(part==='core'&&!core)return;
- if(!rd&&!core&&!TX.cv)return paintCells(c,entries,s);
+ if(!rd&&!core&&!TX.cv){paintCells(c,entries,s);if(part!=='core')paintHeads(c,entries,s,null);return}
  const ents=[...entries],ks=ents.map(e=>e[0]),pat=texPat(c,ks),o=fxGet(ks,R,ov),tOn=$('#texOnly').checked;
  if(part==='core');else if(rd){const pd=o.pd||(o.pd=new Path2D(o.d));o.pf=o.pf||o.fl.map(([col,d])=>[col,new Path2D(d)]);
   c.save();c.clip(pd);c.lineWidth=.8/s;
   for(const[col,pp]of o.pf){c.fillStyle=c.strokeStyle=pat&&(!tOn||col===color)?pat:col;c.fill(pp);c.stroke(pp)}
   paintCells(c,ents,s,pat);c.restore()}
  else paintCells(c,ents,s,pat);
+ if(part!=='core')paintHeads(c,ents,s,pat);
  if(core&&part!=='shape'){c.save();c.lineWidth=coreW();c.lineCap=c.lineJoin='round';o.pc=o.pc||{};
   for(const col in o.c){c.strokeStyle=col;c.stroke(o.pc[col]||(o.pc[col]=new Path2D(o.c[col])))}c.restore();drawOrn(c,ks)}}
 function syncCore(){const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[...cells().keys()],on=sc.some(k=>cq[mode].has(k)),el=$('#core'),t=f.length?'انتخاب':'همه',b=$('#coreScope');
@@ -1018,7 +1064,7 @@ function syncCore(){const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[..
  const L=ornScoped(f),show=!L.length||L.some(o=>!o.h);if($('#ornOn').checked!==show)$('#ornOn').checked=show;if($('#ornScope').textContent!==t)$('#ornScope').textContent=t}
 function ornScoped(f){if(!f.length)return orn;const S=new Set(f);return orn.filter(o=>S.has(ornKey(o)))}
 function stash(){return extras(cells())}
-function restore(m){edReset();boards[mode]=m;if(m.q)cq[mode]=m.q;if(m.o)orn=m.o;if(m.r)cr[mode]=m.r;if(m.cm)cm=m.cm;if(m.s){$('#rnd').value=m.s[0];$('#coreR').value=m.s[1];$('#coreW').value=m.s[2]}ornSel=-1;csel=new Set();syncCbar()}
+function restore(m){edReset();boards[mode]=m;if(m.q)cq[mode]=m.q;if(m.o)orn=m.o;hd=m.hd||[];if(m.r)cr[mode]=m.r;if(m.cm)cm=m.cm;if(m.s){$('#rnd').value=m.s[0];$('#coreR').value=m.s[1];$('#coreW').value=m.s[2]}ornSel=-1;csel=new Set();syncCbar()}
 /* ---------- ornaments snapped on the core line ---------- */
 const OS={},tintC=new Map();
 function maskFromImage(el){const w0=el.naturalWidth||256,h0=el.naturalHeight||256,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=h;
@@ -1315,7 +1361,7 @@ cv.addEventListener('pointerleave',()=>{hover=null;draw()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...pos(e))},{passive:false});
 
 /* ---------- storage and files ---------- */
-const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,gr:{...GR},to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
+const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,gr:{...GR},to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],hd:HD.sq.map(h=>({...h})),orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
 let saveT;
 function done(){cleanErased();sv=[$('#rnd').value,$('#coreR').value,$('#coreW').value];draw();clearTimeout(saveT);saveT=setTimeout(persist,600)}
 addEventListener('pagehide',()=>persist());
@@ -1331,7 +1377,7 @@ function load(o){
   if(!o.cq&&o.fx&&o.fx.core)boards.sq.forEach((v,k)=>cq.sq.add(k));
   cq.iso=new Set((Array.isArray(o.cqi)?o.cqi:[]).filter(k=>boards.iso.has(k)));
   const readOrn=l=>(Array.isArray(l)?l:[]).filter(a=>a&&typeof a.s==='string'&&[a.x,a.y,a.z,a.r].every(Number.isFinite)&&a.z>0&&a.z<100).map(a=>({s:a.s,x:a.x,y:a.y,z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0}));
-  ORN.sq=readOrn(o.orn);ORN.iso=readOrn(o.orni);ORN.po=readOrn(o.ornp);cq.po=new Set((Array.isArray(o.cqp)?o.cqp:[]).filter(k=>boards.po.has(k)));ornSel=-1;
+  ORN.sq=readOrn(o.orn);ORN.iso=readOrn(o.orni);ORN.po=readOrn(o.ornp);HD.sq=readHd(o.hd,boards.sq);HD.iso=[];HD.po=[];cq.po=new Set((Array.isArray(o.cqp)?o.cqp:[]).filter(k=>boards.po.has(k)));ornSel=-1;
   if(o.os&&typeof o.os==='object')for(const id in o.os)if(!OS[id]&&/^u[a-z0-9]{1,20}$/.test(id)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(o.os[id]))addShape(id,o.os[id],false);
   curId=typeof o.id==='string'&&lib().some(x=>x.id===o.id)?o.id:null;
  if(/^#[0-9a-f]{6}$/i.test(o.bg))$('#bg').value=o.bg;
@@ -1417,6 +1463,7 @@ function exportSVG(){const s=exportSet();if(!s)return;if(GR.on)say('فرسودگ
  if(rd){const fl=o.fl.map(([col,d])=>`<path fill="${F(col)}" stroke="${F(col)}" stroke-width="0.04" d="${d}"/>`).join('');
   out+=`<defs>${tx}<clipPath id="rc"><path d="${o.d}"/></clipPath></defs><g clip-path="url(#rc)">${fl}${body}</g>`}
  else out+=(tx?`<defs>${tx}</defs>`:'')+body;
+ out+=headsSVG(s.keys,F);
  if(core)for(const col in o.c)out+=`<path fill="none" stroke="${col}" stroke-width="${n(coreW())}" stroke-linecap="round" stroke-linejoin="round" d="${o.c[col]}"/>`;
  if(core)for(const[o1,t]of ornItems(new Set(s.keys))){const w=ornPos(o1),o2={...o1,x:w[0],y:w[1],r:ornRot(o1,w)};out+=`<image xlink:href="${t.toDataURL()}" x="${n(o2.x-o2.z/2)}" y="${n(o2.y-o2.z/2)}" width="${n(o2.z)}" height="${n(o2.z)}" transform="rotate(${n(o2.r)} ${n(o2.x)} ${n(o2.y)})${o2.m?` translate(${n(2*o2.x)} 0) scale(-1 1)`:''}"/>`}
  saveFile('kufi.svg',new Blob([out+'</svg>'],{type:'image/svg+xml'}))}
@@ -1443,10 +1490,10 @@ function projSubset(keys){const o=project(),S=new Set(keys);
  for(const m of['sq','iso','po'])o[m]=m===mode?o[m].filter(e=>S.has(e[0])):[];
  o.cq=mode==='sq'?o.cq.filter(k=>S.has(k)):[];o.cqi=mode==='iso'?o.cqi.filter(k=>S.has(k)):[];
  o.cqp=mode==='po'?o.cqp.filter(k=>S.has(k)):[];
- const mine=orn.filter(a=>S.has(ornKey(a))).map(a=>({...a}));o.ornp=mode==='po'?mine:[];o.orn=mode==='sq'?mine:[];o.orni=mode==='iso'?mine:[];
+ const mine=orn.filter(a=>S.has(ornKey(a))).map(a=>({...a}));o.hd=mode==='sq'?hd.filter(h=>S.has(h.k)).map(h=>({...h})):[];o.ornp=mode==='po'?mine:[];o.orn=mode==='sq'?mine:[];o.orni=mode==='iso'?mine:[];
  o.os=Object.fromEntries(Object.entries(o.os).filter(([id])=>mine.some(a=>a.s===id)));return o}
 const askName=(title,def,fn,extra='')=>ask(`<h3>${title}</h3><input class="txt" id="nm" maxlength="40" value="${esc(def)}">${extra}`,()=>fn($('#nm').value.trim()||def));
-function reset(){cr={sq:new Map(),iso:new Map(),po:new Map()};cm=new Map();cq={sq:new Set(),iso:new Set(),po:new Set()};ORN.sq=[];ORN.iso=[];ORN.po=[];ornSel=-1;csel=new Set();syncCbar();boards={sq:new Map(),iso:new Map(),po:new Map()};undo={sq:[],iso:[],po:[]};redo={sq:[],iso:[],po:[]};sel.clear();img=null;$('#imgSec').hidden=true;
+function reset(){cr={sq:new Map(),iso:new Map(),po:new Map()};cm=new Map();cq={sq:new Set(),iso:new Set(),po:new Set()};ORN.sq=[];ORN.iso=[];ORN.po=[];HD.sq=[];HD.iso=[];HD.po=[];ornSel=-1;csel=new Set();syncCbar();boards={sq:new Map(),iso:new Map(),po:new Map()};undo={sq:[],iso:[],po:[]};redo={sq:[],iso:[],po:[]};sel.clear();img=null;$('#imgSec').hidden=true;
  PO={n:48,h:4,r:12,a:30,b:30,c:30,d:30,k:100,v:0};syncPol();setSizes(30,30,true,'sq');setSizes(30,30,true,'iso');TX.id='';TX.cv=null;$('#tex').value='';grLoad();$('#rnd').value=0;$('#coreR').value=0;$('#coreW').value=12;$('#core').checked=false}
 const showHome=()=>{if(!persist())return;closeMenus();closeFly();renderHome();$('#home').hidden=false};
 const hideHome=()=>{$('#home').hidden=true;resize()};
@@ -1516,7 +1563,7 @@ function ask(html,onOk,cancel=true){$('#dlgBody').innerHTML=html;$('#dlgNo').hid
 $('#dlgNo').onclick=()=>$('#dlg').close();
 function setTool(t){tool=t;ghost=null;drag=null;if(['pen','erase','line','rect','fill'].includes(t))sel.clear();$$('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(TOOLS.some(x=>x[0]===t))$('#fab i').innerHTML=ic(t);$('#hint').textContent=HINTS[t];syncCbar();draw()}
 function setMode(m){views[mode]=view;mode=m;sel.clear();csel=new Set();syncCbar();ghost=null;last=null;
- $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#faceSec').hidden=m!=='iso';$('#sizeSec').hidden=m==='po';{const cs=m==='iso'?IS:SZ;$('#szA').value=cs[0];$('#szB').value=cs[1];$('#szLbl').textContent=m==='iso'?'فاصلهٔ خطوط عمودی (اندازهٔ ستون‌ها در وجه چپ و راست)':''}ornSel=-1;const po=m==='po';$('#polSec').hidden=!po;syncMajor();$('#rotPill').hidden=!po;
+ $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#faceSec').hidden=m!=='iso';$('#headSec').hidden=m!=='sq';$('#sizeSec').hidden=m==='po';{const cs=m==='iso'?IS:SZ;$('#szA').value=cs[0];$('#szB').value=cs[1];$('#szLbl').textContent=m==='iso'?'فاصلهٔ خطوط عمودی (اندازهٔ ستون‌ها در وجه چپ و راست)':''}ornSel=-1;const po=m==='po';$('#polSec').hidden=!po;syncMajor();$('#rotPill').hidden=!po;
  $('#snapL').hidden=po;
  view=views[m];if(!view){view=views[m]={x:0,y:0,s:28};fit()}if(tool==='paste')setTool('pen');done()}
 function setFace(f){face=f;$$('[data-face]').forEach(b=>b.classList.toggle('on',b.dataset.face===f));draw()}
@@ -1703,6 +1750,32 @@ $('#fOrn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
  addShape('eslimi','data:image/png;base64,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',true);
  try{const m=JSON.parse(localStorage.getItem('kufi-os')||'{}');for(const id in m)if(/^u[a-z0-9]{1,20}$/.test(id)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(m[id]))addShape(id,m[id],false)}catch{}
  renderOrnPal()}
+
+/* ---- رابط «سر شکل» ---- */
+{let side='out';const dirs=new Set(['u']),DIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+ {const C=HEADS.palm.C,q=(u,v)=>(+u.toFixed(3))+' '+(+(3.3-v).toFixed(3));let d='M'+q(0,-.1)+'L'+q(1,-.1)+'L'+q(1,0);for(const[a,b,e]of C)d+='C'+q(...a)+' '+q(...b)+' '+q(...e);
+  $('#headPrev').innerHTML=`<path d="${d}L${q(0,-.1)}Z" fill="currentColor"/>`}
+ $('#headSide').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;side=b.dataset.w;$$('#headSide [data-w]').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#headDir').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d;dirs.has(k)?dirs.delete(k):dirs.add(k);b.classList.toggle('on',dirs.has(k))};
+ $('#headGo').onclick=()=>{
+  if(mode!=='sq')return say('سر فقط در گرید مربعی کار می‌کند.');
+  const m=cells(),keys=[...sel].filter(k=>m.has(k));
+  if(!keys.length)return say('ابتدا با ابزار انتخاب، شکل (یا انتهای خط) را انتخاب کنید.');
+  if(!dirs.size)return say('حداقل یک جهت را روشن کنید.');
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k of keys){const[x,y]=center(k);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+  const mx=(a+c)/2,my=(b+d)/2,out=[];
+  for(const k of keys){const p=k.split(',');if(p.length!==2)continue;const x=+p[0],y=+p[1],
+    nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([i,j])=>m.has((x+i)+','+(y+j)));
+   if(nb.length!==1)continue;const dx=-nb[0][0],dy=-nb[0][1];
+   if(![...dirs].some(n=>DIR[n][0]===dx&&DIR[n][1]===dy))continue;
+   const r=[-dy,dx],l=[dy,-dx],[cx,cy]=center(k);let w=r; // راست و چپ نسبت به جهت سر
+   if(side==='L')w=l;else if(side==='out'){const t=dx?(cy-my):(cx-mx),away=dx?[0,Math.sign(t)]:[Math.sign(t),0];if(t)w=away} // دورشدن از میانهٔ انتخاب
+   out.push({t:'palm',k,dx,dy,wx:w[0]||0,wy:w[1]||0})}
+  if(!out.length)return say('در انتخاب، انتهای خط تک‌خانه‌ای در جهت‌های روشن پیدا نشد.');
+  snapshot();const S=new Set(out.map(h=>h.k));hd=hd.filter(h=>!S.has(h.k)).concat(out);done();
+  say(out.length.toLocaleString('fa')+' سر اضافه شد.')};
+ $('#headDel').onclick=()=>{if(!sel.size)return say('ابتدا شکل را انتخاب کنید.');const n=hd.filter(h=>sel.has(h.k));if(!n.length)return say('در انتخاب سری وجود ندارد.');
+  snapshot();hd=hd.filter(h=>!sel.has(h.k));done();say('سرها حذف شد.')}}
 migrate();showHome();
 new ResizeObserver(resize).observe($('#stage'));
 </script>
