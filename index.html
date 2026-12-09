@@ -177,8 +177,11 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
  <div class="menu"><button class="ic" title="خروجی"><i data-i="download"></i></button><div class="drop">
   <button data-a="png"><i data-i="image"></i>PNG</button>
   <button data-a="svg"><i data-i="pen"></i>SVG<small>Ctrl+Shift+S</small></button>
-  <button data-a="psd"><i data-i="image"></i>PSD لایه‌دار<small>پروکریت / فتوشاپ</small></button>
+  <button data-a="psd"><i data-i="image"></i>PSD لایه‌دار<small>فتوشاپ</small></button>
+  <button data-a="psdp"><i data-i="image"></i>PSD پروکریت<small>ترتیب کانال مثل فتوشاپ</small></button>
   <button data-a="layers"><i data-i="image"></i>PNG جدا (ZIP)</button>
+  <button data-a="pngShape"><i data-i="image"></i>PNG فقط شکل<small>شفاف، هم‌اندازهٔ مغز</small></button>
+  <button data-a="pngCore"><i data-i="image"></i>PNG فقط مغز خط<small>شفاف، هم‌اندازهٔ شکل</small></button>
   <hr><label>کیفیت <select id="res"><option value="20">معمولی</option><option value="50" selected>بالا</option><option value="100">چاپ</option></select></label>
   <label><input type="checkbox" id="transp"> زمینهٔ شفاف</label>
   <label><input type="checkbox" id="selOnly"> فقط انتخاب</label>
@@ -1417,7 +1420,7 @@ function renderLayers(maxPx){const s=exportSet();if(!s)return null;
  for(const[name,en,part]of[['شکل','shape','shape'],['مغز خط','core','core']]){const c=mk(),g=c.getContext('2d');g.scale(k,k);g.translate(-s.x,-s.y);
   if(GR.on)grPaint(g,s,o=>paintFx(o,ents,k,part),COARSE?3072:4096,true);else paintFx(g,ents,k,part);layers.push({name,en,c})}
  return{W,H,layers}}
-function psdBlob(W,H,layers){
+function psdBlob(W,H,layers,pro){
  const dv=(n,f)=>{const a=new Uint8Array(n);f(new DataView(a.buffer));return a},
   u16=n=>dv(2,v=>v.setUint16(0,n)),i16=n=>dv(2,v=>v.setInt16(0,n)),u32=n=>dv(4,v=>v.setUint32(0,n>>>0)),i32=n=>dv(4,v=>v.setInt32(0,n)),
   asc=t=>Uint8Array.from(t,c=>c.charCodeAt(0)),
@@ -1428,8 +1431,8 @@ function psdBlob(W,H,layers){
   let pn=asc('Layer '+(idx+1));pn=cat(Uint8Array.of(pn.length),pn);while(pn.length%4)pn=cat(pn,Uint8Array.of(0));
   const nm=dv(4+L.name.length*2,v=>{v.setUint32(0,L.name.length);for(let i=0;i<L.name.length;i++)v.setUint16(4+i*2,L.name.charCodeAt(i))}),
    luni=cat(asc('8BIM'),asc('luni'),u32(nm.length),nm),extra=cat(u32(0),u32(0),pn,luni);
-  recs.push(cat(i32(0),i32(0),i32(H),i32(W),u16(4),...[0,1,2,-1].map(id=>cat(i16(id),u32(2+n))),asc('8BIM'),asc('norm'),Uint8Array.of(255,0,0,0),u32(extra.length),extra));
-  pl.forEach(p=>chans.push(u16(0),p))});
+  recs.push(cat(i32(0),i32(0),i32(H),i32(W),u16(4),...(pro?[-1,0,1,2]:[0,1,2,-1]).map(id=>cat(i16(id),u32(2+n))),asc('8BIM'),asc('norm'),Uint8Array.of(255,0,0,0),u32(extra.length),extra));
+  (pro?[pl[3],pl[0],pl[1],pl[2]]:pl).forEach(p=>chans.push(u16(0),p))});
  const infoLen=2+recs.reduce((a,b)=>a+b.length,0)+chans.reduce((a,b)=>a+b.length,0),pad=infoLen%2,
   comp=document.createElement('canvas');comp.width=W;comp.height=H;{const g=comp.getContext('2d');layers.forEach(L=>g.drawImage(L.c,0,0))}
  const merged=planes(comp),parts=[asc('8BPS'),u16(1),new Uint8Array(6),u16(4),u32(H),u32(W),u16(8),u16(3),u32(0),u32(0),
@@ -1444,13 +1447,16 @@ function zipBlob(files){const parts=[],cd=[];let off=0;
   cd.push(ch.buffer,nm);off+=30+nm.length+sz}
  const cdl=cd.reduce((a,b)=>a+(b.byteLength),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdl,true);end.setUint32(16,off,true);
  return new Blob([...parts,...cd,end.buffer],{type:'application/zip'})}
-function exportPSD(){say('در حال ساختن PSD لایه‌دار…');setTimeout(()=>{const r=renderLayers(COARSE?6e6:9e6);if(!r)return;
+function exportPSD(pro){pro=pro===true;say('در حال ساختن PSD لایه‌دار…');setTimeout(()=>{const r=renderLayers(COARSE?6e6:9e6);if(!r)return;
  if(!cq[mode].size)say('مغز خط فعال نیست؛ لایهٔ «مغز خط» خالی می‌شود.');
- saveFile('kufi.psd',psdBlob(r.W,r.H,r.layers))},30)}
+ saveFile(pro?'kufi-procreate.psd':'kufi.psd',psdBlob(r.W,r.H,r.layers,pro))},30)}
 function exportLayers(){say('در حال ساختن لایه‌ها…');setTimeout(async()=>{const r=renderLayers(COARSE?8e6:16e6);if(!r)return;
  if(!cq[mode].size)say('مغز خط فعال نیست؛ لایهٔ «مغز خط» خالی می‌شود.');
  const files=[];let i=1;for(const L of r.layers){const b=await new Promise(res=>L.c.toBlob(res));files.push({name:(i++)+'-'+L.en+'.png',bytes:new Uint8Array(await b.arrayBuffer())})}
  saveFile('kufi-layers.zip',zipBlob(files))},30)}
+function exportOnePNG(en){say('در حال ساختن تصویر…');setTimeout(()=>{const r=renderLayers(COARSE?8e6:16e6);if(!r)return;
+ if(en==='core'&&!cq[mode].size)say('مغز خط فعال نیست؛ تصویر مغز خط خالی می‌شود.');
+ const L=r.layers.find(l=>l.en===en);L.c.toBlob(b=>b?saveFile(en==='core'?'kufi-core.png':'kufi-shape.png',b):say('ساخت تصویر ممکن نشد؛ کیفیت کمتری انتخاب کنید.'))},30)}
 function exportSVG(){const s=exportSet();if(!s)return;if(GR.on)say('فرسودگی فقط در خروجی PNG اعمال می‌شود.');const n=v=>+v.toFixed(4),by={};
  for(const k of s.keys)(by[cells().get(k)]||=[]).push('M'+poly(k).map(p=>n(p[0])+' '+n(p[1])).join('L')+'Z');
  let out=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${n(s.x)} ${n(s.y)} ${n(s.w)} ${n(s.h)}" width="${Math.round(s.w*20)}" height="${Math.round(s.h*20)}">`;
@@ -1584,7 +1590,7 @@ const ACT={
  saveSel:()=>{const k=[...sel].filter(x=>cells().has(x));if(!k.length)return say('ابتدا یک شکل را انتخاب کنید.');askName('ذخیرهٔ شکل انتخاب‌شده','شکل '+(lib().length+1),n=>{if(store(newId(),n,projSubset(k),makeThumb(k)))say('به‌صورت پروژهٔ جدا ذخیره شد.')})},
  gallery:showHome,
  multi:()=>{multi=!multi;$('#multiBtn').classList.toggle('on',multi);say(multi?'چندانتخابی روشن شد؛ هر انتخاب به قبلی اضافه می‌شود.':'چندانتخابی خاموش شد.')},
- image:()=>$('#fImg').click(), png:exportPNG, svg:exportSVG, psd:exportPSD, layers:exportLayers, copy, cut:()=>{copy();del()},
+ image:()=>$('#fImg').click(), png:exportPNG, svg:exportSVG, psd:()=>exportPSD(),pngShape:()=>exportOnePNG('shape'),pngCore:()=>exportOnePNG('core'),psdp:()=>exportPSD(true), layers:exportLayers, copy, cut:()=>{copy();del()},
  paste:()=>{if(!clip[mode])return say('چیزی کپی نشده است.');setTool('paste')},
  all:()=>{setTool('select');sel=new Set(cells().keys());draw()}, del,
  undo:()=>{const m=undo[mode].pop();if(m){redo[mode].push(stash());restore(m);sel.clear();done()}},
