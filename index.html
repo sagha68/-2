@@ -265,6 +265,16 @@ body:not(.norail) #fab,body:not(.norail) #fly{display:none}
    <button id="headDel" style="width:100%">حذف سر از انتخاب</button>
    <small style="color:var(--mute)">مغز خط دست‌نخورده می‌ماند و سر فقط ظاهر شکل را کامل می‌کند.</small>
   </details>
+  <details class="sec" id="knSec" open><summary><i data-i="multi"></i>گره (نوار ۴۵ درجه)</summary>
+   <small style="color:var(--mute)">ابزار «گره» (K) را بردار. روی نقطهٔ سبز انتهای یک الف بزن تا نوار از همان‌جا ادامه پیدا کند، یا روی جای خالی شروع کن. هر کلیک یک نقطه است؛ دوباره روی آخرین نقطه بزن یا Enter تا تمام شود. روی تقاطع بزن تا زیر و رو عوض شود. کلیک روی نوار آن را انتخاب می‌کند (Shift: شروع نوار تازه).</small>
+   <div class="sl"><span>پهنا</span><input type="range" id="knW" min="50" max="200" step="25" value="100"></div>
+   <div class="sl"><span>شکاف</span><input type="range" id="knG" min="0" max="40" value="14"></div>
+   <label><input type="checkbox" id="knCore" checked> مغز خط برای نوار تازه</label>
+   <div class="row"><button id="knEnd">پایان نوار</button><button id="knCancel">انصراف</button></div>
+   <div class="row"><button id="knColor">رنگ فعلی</button><button id="knCoreSel">مغز خط</button></div>
+   <button id="knDel" style="width:100%">حذف نوار انتخاب‌شده</button>
+   <small style="color:var(--mute)">«رنگ فعلی» و «مغز خط» روی نوار انتخاب‌شده اثر می‌گذارند.</small>
+  </details>
   <details class="sec" open><summary><i data-i="fill"></i>رنگ</summary>
    <div class="row" id="pal"></div>
    <button id="wheelTog" style="width:100%"><i data-i="fill"></i>طیف رنگ (نامحدود)</button>
@@ -384,12 +394,12 @@ new:'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M12 12v6M9 15
 save:'M5 3h11l4 4v13a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zM8 3v5h7V3M8 21v-7h8v7',
 image:'M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM8.5 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM21 15l-5-5L5 21',
 grid:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18',iso:'M12 2l9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12L3 7',
-ruler:'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',x:'M6 6l12 12M18 6L6 18',multi:'M4 4h10v10H4zM10 10h10v10H10z',gallery:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',star:'M12 2l2.9 6.9L22 10l-5.5 4.8L18 22l-6-3.6L6 22l1.5-7.2L2 10l7.1-1.1z'};
+ruler:'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2',x:'M6 6l12 12M18 6L6 18',multi:'M4 4h10v10H4zM10 10h10v10H10z',gallery:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',star:'M12 2l2.9 6.9L22 10l-5.5 4.8L18 22l-6-3.6L6 22l1.5-7.2L2 10l7.1-1.1z',knot:'M12 2.5l6 6-6 6-6-6zM12 9.5l6 6-6 6-6-6z'};
 const ic=n=>n==='orn'?'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="5"/><circle cx="17" cy="12" r="5"/><circle cx="12" cy="17" r="5"/><circle cx="7" cy="12" r="5"/></svg>':`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]||''}"/></svg>`;
 const cv=$('#cv'), ctx=cv.getContext('2d');
 const H=Math.sqrt(3)/2, KEY='kufinegar-v1';
-const TOOLS=[['pen','✎','قلم','B'],['erase','⌫','پاک‌کن','E'],['line','╱','خط','L'],['rect','▭','مستطیل','U'],['fill','◍','سطل رنگ','F'],['pick','⊙','قطره‌چکان','I'],['select','⬚','انتخاب','V'],['corner','◜','گوشه','C'],['orn','✦','نقش','O'],['pan','✥','حرکت','H']];
-const HINTS={pen:'بکشید تا رنگ شود · کلیک راست: پاک',erase:'بکشید تا پاک شود',line:'از ابتدا تا انتها بکشید',rect:'از گوشه تا گوشه بکشید',fill:'روی ناحیهٔ بسته بزنید',pick:'روی خانه بزنید',select:'کلیک روی شکل: انتخاب کل شکل · کادر: انتخاب بخشی · داخل انتخاب را بکشید تا جابه‌جا شود · هر رنگی بزنی، رنگ انتخاب عوض می‌شود',corner:'گوشه را انتخاب کنید · Ctrl یا Shift: چندتایی',orn:'روی مغز خط بزنید · نقش را بکشید تا جابه‌جا شود · Del: حذف',pan:'بکشید تا صفحه حرکت کند',paste:'برای چسباندن بزنید · Esc: انصراف',img:'تصویر را بکشید',ruler:'ضلع یک خانه را روی تصویر بکشید'};
+const TOOLS=[['pen','✎','قلم','B'],['erase','⌫','پاک‌کن','E'],['line','╱','خط','L'],['rect','▭','مستطیل','U'],['fill','◍','سطل رنگ','F'],['pick','⊙','قطره‌چکان','I'],['select','⬚','انتخاب','V'],['corner','◜','گوشه','C'],['orn','✦','نقش','O'],['knot','◇','گره','K'],['pan','✥','حرکت','H']];
+const HINTS={pen:'بکشید تا رنگ شود · کلیک راست: پاک',erase:'بکشید تا پاک شود',line:'از ابتدا تا انتها بکشید',rect:'از گوشه تا گوشه بکشید',fill:'روی ناحیهٔ بسته بزنید',pick:'روی خانه بزنید',select:'کلیک روی شکل: انتخاب کل شکل · کادر: انتخاب بخشی · داخل انتخاب را بکشید تا جابه‌جا شود · هر رنگی بزنی، رنگ انتخاب عوض می‌شود',corner:'گوشه را انتخاب کنید · Ctrl یا Shift: چندتایی',orn:'روی مغز خط بزنید · نقش را بکشید تا جابه‌جا شود · Del: حذف',pan:'بکشید تا صفحه حرکت کند',knot:'روی نقطهٔ سبز انتهای الف یا جای خالی بزنید · هر کلیک یک نقطه · کلیک دوباره روی آخرین نقطه یا Enter: پایان · کلیک روی تقاطع: زیر و رو · Esc: انصراف',paste:'برای چسباندن بزنید · Esc: انصراف',img:'تصویر را بکشید',ruler:'ضلع یک خانه را روی تصویر بکشید'};
 const COLORS=['#12343b','#000000','#ffffff','#1d4ed8','#14b8a6','#15803d','#b91c1c','#ea580c','#d4a017','#7c4a21','#6b21a8','#9ca3af'];
 
 let boards={sq:new Map(),iso:new Map(),po:new Map()}, mode='sq', face='top', tool='pen', color=COLORS[0], picked=null;
@@ -480,7 +490,7 @@ function shadeColor(c){
 
 /* ---------- editing ---------- */
 let sv=['0','0','12'],multi=false;const ADD=e=>e.shiftKey||e.ctrlKey||e.metaKey||multi;
-function extras(m){m.q=new Set(cq[mode]);m.o=orn.map(o=>({...o}));m.hd=hd.map(h=>({...h}));m.r=new Map(cr[mode]);m.cm=new Map(cm);m.s=sv.slice();return m}
+function extras(m){m.q=new Set(cq[mode]);m.o=orn.map(o=>({...o}));m.hd=hd.map(h=>({...h}));m.ks=cloneKs(knS);m.kf=[...knF];m.r=new Map(cr[mode]);m.cm=new Map(cm);m.s=sv.slice();return m}
 function snapshot(){const m=extras(new Map(cells()));undo[mode].push(m);if(undo[mode].length>100)undo[mode].shift();redo[mode]=[]}
 // edit bookkeeping: what must be cleaned up when the current stroke ends (see done)
 const ED={gone:new Set(),owners:null,verts:null};
@@ -588,7 +598,7 @@ function addPiece(n){const ov=cr[mode],keys=n.items.map(e=>e[0]),still=verts(cel
 let ghostCache={s:null};
 function paintPiece(c,n,s){const keep=[boards[mode],cr[mode],cq[mode],orn,fxCache,hd];
  boards[mode]=new Map(n.items);cr[mode]=new Map([...n.cr.map(([p,r,pre])=>[(pre||'')+(typeof p==='string'?p:ck(p)),r]),...n.core.map(([k,r])=>['c'+k,r])]);cq[mode]=new Set(n.q);orn=n.orn;hd=n.hd||[];fxCache=ghostCache;
- try{paintFx(c,cells(),s)}finally{ghostCache=fxCache;[boards[mode],cr[mode],cq[mode],orn,fxCache,hd]=keep}}
+ try{NOSTR=true;paintFx(c,cells(),s)}finally{NOSTR=false;ghostCache=fxCache;[boards[mode],cr[mode],cq[mode],orn,fxCache,hd]=keep}}
 function copy(){if(!sel.size)return say('ابتدا شکلی را انتخاب کنید.');
  const pc=lift([...sel]);if(!pc.keys.length)return;
  const[a,b,c,d]=bounds(pc.keys);let at=[(a+c)/2,(b+d)/2];
@@ -694,6 +704,226 @@ function squareToCorner(){
 /* ---------- effects: rounded corners (global + per corner), core line, texture ---------- */
 const ck=p=>Math.round(p[0]*1e4)+'_'+Math.round(p[1]*1e4);
 const ORN={sq:[],iso:[],po:[]};Object.defineProperty(globalThis,'orn',{get:()=>ORN[mode],set:v=>{ORN[mode]=v}});
+/* ---------- ابزار گره: نوارهای ۰/۴۵/۹۰ درجه با بافت زیر و رو ---------- */
+const KS={sq:[],iso:[],po:[]},KF={sq:[],iso:[],po:[]};
+Object.defineProperty(globalThis,'knS',{get:()=>KS[mode],set:v=>{KS[mode]=v}});
+Object.defineProperty(globalThis,'knF',{get:()=>KF[mode],set:v=>{KF[mode]=v}});
+let STN=1,kn=null,knHover=null,stSel=-1,NOSTR=false,knSig='',knG0=null,knOC=null;
+const cloneKs=l=>l.map(s=>({...s,pts:s.pts.map(p=>[...p]),...(s.rr?{rr:{...s.rr}}:{})}));
+const readKs=l=>{const o=[];for(const s of Array.isArray(l)?l:[]){
+  if(!s||!Array.isArray(s.pts)||s.pts.length<2||s.pts.length>500)continue;
+  const pts=s.pts.map(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)?[+p[0],+p[1]]:null);if(pts.includes(null))continue;
+  if(!(s.w>0&&s.w<1000)||typeof s.col!=='string'||!/^[#a-zA-Z0-9(),.% ]{3,40}$/.test(s.col)||!Number.isInteger(s.id))continue;
+  o.push({id:s.id,pts,w:+s.w,col:s.col,c:!!s.c,closed:!!s.closed&&pts.length>=3,ak:typeof s.ak==='string'?s.ak.slice(0,40):'',...(()=>{const r={};if(s.rr&&typeof s.rr==='object')for(const k in s.rr)if(/^\d{1,3}:\d{1,4}$/.test(k)&&Number.isFinite(s.rr[k])&&s.rr[k]>=0&&s.rr[k]<1000)r[k]=+s.rr[k];return Object.keys(r).length?{rr:r}:{}})()})}
+  STN=Math.max(STN,...o.map(s=>s.id+1),1);return o};
+const ALL8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+const polyPath=q=>{const p=new Path2D();p.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)p.lineTo(q[i][0],q[i][1]);p.closePath();return p};
+// تکه‌های یک نوار: برای هر پاره‌خط یک چهارضلعی با اتصال میتر
+function knPieces(S){
+ const n=S.pts.length,cl=S.closed,m=cl?n:n-1,h=S.w/2,d=[],nr=[];
+ for(let i=0;i<m;i++){const a=S.pts[i],b=S.pts[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;d.push([(b[0]-a[0])/l,(b[1]-a[1])/l]);nr.push([-(b[1]-a[1])/l,(b[0]-a[0])/l])}
+ const L=[],R=[];
+ for(let i=0;i<n;i++){const p=S.pts[i];let v;
+  if(!cl&&i===0)v=[nr[0][0]*h,nr[0][1]*h];
+  else if(!cl&&i===n-1)v=[nr[m-1][0]*h,nr[m-1][1]*h];
+  else{const n0=nr[(i-1+m)%m],n1=nr[i%m],dt=n0[0]*n1[0]+n0[1]*n1[1],sx=n0[0]+n1[0],sy=n0[1]+n1[1],sl=Math.hypot(sx,sy);
+   if(sl<1e-9)v=[n0[0]*h,n0[1]*h];else{const len=Math.min(h*sl/Math.max(1+dt,.01),2.2*h);v=[sx/sl*len,sy/sl*len]}}
+  L.push([p[0]+v[0],p[1]+v[1]]);R.push([p[0]-v[0],p[1]-v[1]])}
+ const out=[];for(let i=0;i<m;i++){const j=(i+1)%n;out.push({i,a:S.pts[i],b:S.pts[j],d:d[i],q:[L[i],L[j],R[j],R[i]]})}
+ return out}
+function segInt(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;
+ const qp=[c[0]-a[0],c[1]-a[1]],t=(qp[0]*s[1]-qp[1]*s[0])/den,u=(qp[0]*r[1]-qp[1]*r[0])/den,e=1e-6;
+ if(t<=e||t>=1-e||u<=e||u>=1-e)return null;return{t,u,p:[a[0]+t*r[0],a[1]+t*r[1]]}}
+// ناحیهٔ بریده‌شده از نوار زیرین: نوار رویی به‌اضافهٔ شکاف
+function cutRect(sg,g){const S=sg.S,n=S.pts.length,m=S.closed?n:n-1,hw=S.w/2+g,e0=(S.closed||sg.i>0)?S.w/2:0,e1=(S.closed||sg.i<m-1)?S.w/2:0,
+  [dx,dy]=sg.d,nx=-dy,ny=dx,a=[sg.a[0]-dx*e0,sg.a[1]-dy*e0],b=[sg.b[0]+dx*e1,sg.b[1]+dy*e1];
+ return[[a[0]+nx*hw,a[1]+ny*hw],[b[0]+nx*hw,b[1]+ny*hw],[b[0]-nx*hw,b[1]-ny*hw],[a[0]-nx*hw,a[1]-ny*hw]]}
+// هندسهٔ همهٔ نوارها: تکه‌ها، تقاطع‌ها، زیر و رو (یک‌درمیان در امتداد هر نوار + اصلاح دستی) و برش‌ها
+function knGeom(){const sig=JSON.stringify([knS,knF,$('#knG').value]);if(knG0&&knSig===sig)return knG0;knSig=sig;
+ const segs=[];knS.forEach((S,si)=>knPieces(S).forEach(p=>segs.push({...p,si,S})));
+ const cr=[];
+ for(let x=0;x<segs.length;x++)for(let y=x+1;y<segs.length;y++){const A=segs[x],B=segs[y];
+  if(A.si===B.si){const n=A.S.pts.length,m=A.S.closed?n:n-1,dd=Math.abs(A.i-B.i);if(dd<=1||(A.S.closed&&dd>=m-1))continue}
+  const r=segInt(A.a,A.b,B.a,B.b);if(r)cr.push({A,B,t:r.t,u:r.u,p:r.p,key:A.S.id+'.'+A.i+'|'+B.S.id+'.'+B.i})}
+ // زیر و رو: هر نوار در تقاطع‌های پشت‌سرهم یک‌درمیان رو و زیر می‌شود
+ const xv=new Array(cr.length).fill(-1),adj=cr.map(()=>[]),pass=new Map();
+ cr.forEach((c,ci)=>{[0,1].forEach(side=>{const sg=side?c.B:c.A,pos=sg.i+(side?c.u:c.t);(pass.get(sg.si)||pass.set(sg.si,[]).get(sg.si)).push({c:ci,side,pos})})});
+ for(const[si,l]of pass){l.sort((a,b)=>a.pos-b.pos);const m=l.length,pr=[];for(let k=0;k+1<m;k++)pr.push([l[k],l[k+1]]);if(knS[si].closed&&m>2&&m%2===0)pr.push([l[m-1],l[0]]);
+  for(const[a,b]of pr){if(a.c===b.c)continue;const w=1^a.side^b.side;adj[a.c].push([b.c,w]);adj[b.c].push([a.c,w])}}
+ for(let s0=0;s0<cr.length;s0++){if(xv[s0]>=0)continue;xv[s0]=0;const st=[s0];while(st.length){const u=st.pop();for(const[v,w]of adj[u])if(xv[v]<0){xv[v]=xv[u]^w;st.push(v)}}}
+ const cuts={};cr.forEach((c,ci)=>{const o=xv[ci]^(knF.includes(c.key)?1:0),over=o?c.B:c.A,under=o?c.A:c.B;c.over=o;
+  (cuts[under.si+'.'+under.i]||(cuts[under.si+'.'+under.i]=[])).push(cutRect(over,$('#knG').value/100*over.S.w))});
+ let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const sg of segs)for(const p of sg.q){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}
+ return knG0={segs,cr,cuts,box:[a,b,c,d]}}
+function boundsS(keys){keys=[...keys];let r=keys.length?bounds(keys):[1e9,1e9,-1e9,-1e9];
+ if(mode==='sq'&&knS.length){const x=knGeom().box;r=[Math.min(r[0],x[0]),Math.min(r[1],x[1]),Math.max(r[2],x[2]),Math.max(r[3],x[3])]}return r}
+function strPat(c){if(!TX.cv)return null;const g=texGeom([...cells().keys()]),p=c.createPattern(TX.cv,'repeat');p.setTransform(new DOMMatrix().translate(g.x,g.y).scale(g.k));return p}
+// رسم یک تکه با برش (مثل destination-out) روی بوم کمکیِ کوچک، سپس چسباندن
+function withCuts(c,pts,padW,cuts,s,paint){
+ const T=c.getTransform(),sc=Math.hypot(T.a,T.b);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const[p,q]of pts){const X=T.a*p+T.c*q+T.e,Y=T.b*p+T.d*q+T.f;x0=Math.min(x0,X);y0=Math.min(y0,Y);x1=Math.max(x1,X);y1=Math.max(y1,Y)}
+ const pad=padW*sc+3;x0=Math.max(0,Math.floor(x0-pad));y0=Math.max(0,Math.floor(y0-pad));x1=Math.min(c.canvas.width,Math.ceil(x1+pad));y1=Math.min(c.canvas.height,Math.ceil(y1+pad));
+ const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
+ if(!knOC||knOC.width<w||knOC.height<h){const o=knOC;knOC=document.createElement('canvas');knOC.width=Math.max(w,o?o.width:0);knOC.height=Math.max(h,o?o.height:0)}
+ const g=knOC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,knOC.width,knOC.height);
+ g.setTransform(T.a,T.b,T.c,T.d,T.e-x0,T.f-y0);paint(g);
+ g.globalCompositeOperation='destination-out';g.fillStyle='#000';for(const q of cuts)g.fill(polyPath(q));
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';
+ c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(knOC,0,0,w,h,x0,y0,w,h);c.restore()}
+// پاره‌خط‌های مغز خط یک نوار (کوتاه‌شده از دو سر؛ اگر به الف وصل است تا مرکز آخرین خانه کشیده می‌شود)
+function knCoreSegs(S){const pc=knPieces(S),h=S.w/2,r=[];
+ pc.forEach((p,i)=>{let a=[...p.a],b=[...p.b];
+  if(!S.closed){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   if(i===0&&!(S.ak&&cq[mode].has(S.ak)&&cells().has(S.ak))&&L>2*h){a=[a[0]+p.d[0]*h,a[1]+p.d[1]*h]}
+   if(i===pc.length-1&&L>2*h){b=[b[0]-p.d[0]*h,b[1]-p.d[1]*h]}}
+  r.push({i,a,b})});
+ if(!S.closed&&S.ak&&cq[mode].has(S.ak)&&cells().has(S.ak)){const c0=center(S.ak);r.unshift({i:-1,a:c0,b:[...S.pts[0]]})}
+ return r}
+// خط پیرامون نوار با گوشه‌های گرد (همان شعاع گردیِ سراسری)؛ خروجی: حلقه‌هایی از رأس‌ها با نقطه‌های مماس
+function knRound(S,R0){const OV=S.rr||{};const pc=knPieces(S);if(!pc.length)return[];const n=S.pts.length;
+ let loops;
+ if(S.closed){const L=pc.map(p=>p.q[0]),Rr=pc.map(p=>p.q[3]).reverse();loops=[L,Rr]}
+ else{const L=pc.map(p=>p.q[0]);L.push(pc[pc.length-1].q[1]);const Rr=pc.map(p=>p.q[3]);Rr.push(pc[pc.length-1].q[2]);Rr.reverse();loops=[[...L,...Rr]]}
+ return loops.map((V,li)=>{const m=V.length;return V.map((v,i)=>{const R=OV[li+':'+i]!==undefined?OV[li+':'+i]:R0,a=V[(i-1+m)%m],b=V[(i+1)%m],
+   ux=a[0]-v[0],uy=a[1]-v[1],wx=b[0]-v[0],wy=b[1]-v[1],lu=Math.hypot(ux,uy),lw=Math.hypot(wx,wy);
+   if(lu<1e-6||lw<1e-6)return{v,t1:v,t2:v,r:0,sw:0,li,i,cor:false};
+   const cs=Math.max(-1,Math.min(1,(ux*wx+uy*wy)/(lu*lw))),phi=Math.acos(cs);
+   if(phi>3.1||phi<.02)return{v,t1:v,t2:v,r:0,sw:0,li,i,cor:false};
+   if(R<=0)return{v,t1:v,t2:v,r:0,sw:0,li,i,cor:true};
+   const tn=Math.tan(phi/2),r=Math.min(R,Math.min(lu,lw)*.5*tn),t=r/tn;
+   return{v,t1:[v[0]+ux/lu*t,v[1]+uy/lu*t],t2:[v[0]+wx/lw*t,v[1]+wy/lw*t],r,sw:(ux*wy-uy*wx)>0?0:1,li,i,cor:true}})})}
+let ksel=new Set();
+const knCorners=()=>{const R=rv(),out=[];knS.forEach(S=>knRound(S,R).forEach(V=>V.forEach(q=>{if(q.cor)out.push([q.v[0],q.v[1],'kn'+S.id+':'+q.li+':'+q.i,S.id,q.li+':'+q.i])})));return out};
+const knKeyR=k=>{const[,id,rest]=/^kn(\d+):(.*)$/.exec(k)||[];const S=knS.find(x=>x.id===+id);return S?(S.rr&&S.rr[rest]!==undefined?S.rr[rest]:rv()):0};
+function knSetR(want){const m=new Map();ksel.forEach(k=>{const r=/^kn(\d+):(.*)$/.exec(k);if(r){(m.get(+r[1])||m.set(+r[1],[]).get(+r[1])).push(r[2])}});
+ knS=knS.map(S=>{const l=m.get(S.id);if(!l)return S;const rr={...(S.rr||{})};l.forEach(k=>rr[k]=want);return{...S,rr}})}
+// برش یک چندضلعی با یک چندضلعی محدب (سادرلند–هاجمن)
+function polyClip(subj,clip){const ar=clip.reduce((t,p,i)=>{const q=clip[(i+1)%clip.length];return t+p[0]*q[1]-q[0]*p[1]},0),sg=ar>=0?1:-1;let out=subj;
+ for(let i=0;i<clip.length&&out.length;i++){const a=clip[i],b=clip[(i+1)%clip.length],ins=p=>sg*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))>=0,
+   X=(p,q)=>{const d1=[q[0]-p[0],q[1]-p[1]],d2=[b[0]-a[0],b[1]-a[1]],den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return p;const t=((a[0]-p[0])*d2[1]-(a[1]-p[1])*d2[0])/den;return[p[0]+t*d1[0],p[1]+t*d1[1]]};
+  const inp=out;out=[];for(let j=0;j<inp.length;j++){const c=inp[j],d=inp[(j+1)%inp.length];
+   if(ins(c)){out.push(c);if(!ins(d))out.push(X(c,d))}else if(ins(d))out.push(X(c,d))}}
+ return out}
+// برش‌های یک نوار، هرکدام فقط در تکهٔ خودش
+function knCutPolys(G,si){const r=[];for(const sg of G.segs){if(sg.si!==si)continue;const cu=G.cuts[si+'.'+sg.i];if(!cu)continue;for(const q of cu){const c=polyClip(q,sg.q);if(c.length>2)r.push(c)}}return r}
+// مغز خط نوار با گوشه‌های گرد: شعاع هر گوشه یا همان گردیِ سراسریِ مغز است یا هم‌مرکز با گردیِ دستیِ گوشهٔ نوار
+function knCoreRound(S){const segs=knCoreSegs(S);if(!segs.length)return null;const n=S.pts.length,h=S.w/2,OV=S.rr||{},CR=coreR(),cl=!!S.closed;
+ const V=[segs[0].a,...segs.map(g=>g.b)];if(cl)V.pop();
+ const ptIdx=v=>S.pts.findIndex(q=>Math.hypot(q[0]-v[0],q[1]-v[1])<1e-6);
+ const rad=(j,din,dout)=>{const cr=din[0]*dout[1]-din[1]*dout[0];let ro,ri;
+  // سمت چپ (L) وقتی به چپ می‌پیچیم درون است
+  const kL=cl?j:j,kR=cl?(n-1-j):(2*n-1-j),oL=OV['0:'+kL],oR=OV[(cl?'1:':'0:')+kR];
+  if(cr>0){ri=oL;ro=oR}else{ri=oR;ro=oL}
+  return ro!==undefined?Math.max(0,ro-h):ri!==undefined?ri+h:CR};
+ const m=V.length,out=V.map((v,k)=>{const interior=cl||(k>0&&k<m-1);if(!interior)return{v,r:0,end:true};
+  const a=V[(k-1+m)%m],b=V[(k+1)%m],ux=a[0]-v[0],uy=a[1]-v[1],wx=b[0]-v[0],wy=b[1]-v[1],lu=Math.hypot(ux,uy),lw=Math.hypot(wx,wy);
+  if(lu<1e-6||lw<1e-6)return{v,r:0};const phi=Math.acos(Math.max(-1,Math.min(1,(ux*wx+uy*wy)/(lu*lw))));if(phi>3.1||phi<.02)return{v,r:0};
+  const j=ptIdx(v),din=[-ux/lu,-uy/lu],dout=[wx/lw,wy/lw],want=j<0?CR:rad(j,din,dout);if(!(want>0))return{v,r:0};
+  const tn=Math.tan(phi/2),r=Math.min(want,Math.min(lu,lw)*.5*tn),t=r/tn;
+  return{v,r,t1:[v[0]+ux/lu*t,v[1]+uy/lu*t],t2:[v[0]+wx/lw*t,v[1]+wy/lw*t],sw:(ux*wy-uy*wx)>0?0:1}});
+ return{pts:out,cl,any:out.some(q=>q.r>0)}}
+function knCorePath(R){const p=new Path2D(),P=R.pts,m=P.length;
+ if(R.cl){const q0=P[0];if(q0.r>0)p.moveTo(...q0.t2);else p.moveTo(...q0.v);
+  for(let k=1;k<=m;k++){const q=P[k%m];if(q.r>0){p.lineTo(...q.t1);p.arcTo(q.v[0],q.v[1],q.t2[0],q.t2[1],q.r)}else p.lineTo(...q.v)}p.closePath()}
+ else{p.moveTo(...P[0].v);for(let k=1;k<m;k++){const q=P[k];if(q.r>0){p.lineTo(...q.t1);p.arcTo(q.v[0],q.v[1],q.t2[0],q.t2[1],q.r)}else p.lineTo(...q.v)}}
+ return p}
+function knCoreD(R){const f=v=>+v.toFixed(4),P=R.pts,m=P.length,pt=q=>f(q[0])+' '+f(q[1]);let d='';
+ if(R.cl){const q0=P[0];d+='M'+pt(q0.r>0?q0.t2:q0.v);for(let k=1;k<=m;k++){const q=P[k%m];if(q.r>0)d+='L'+pt(q.t1)+'A'+f(q.r)+' '+f(q.r)+' 0 0 '+q.sw+' '+pt(q.t2);else d+='L'+pt(q.v)}d+='Z'}
+ else{d+='M'+pt(P[0].v);for(let k=1;k<m;k++){const q=P[k];if(q.r>0)d+='L'+pt(q.t1)+'A'+f(q.r)+' '+f(q.r)+' 0 0 '+q.sw+' '+pt(q.t2);else d+='L'+pt(q.v)}}
+ return d}
+function knRoundPath(S,R){const p=new Path2D();
+ for(const V of knRound(S,R)){const m=V.length;p.moveTo(...V[0].t2);
+  for(let k=1;k<=m;k++){const q=V[k%m];p.lineTo(...q.t1);if(q.r>0)p.arcTo(q.v[0],q.v[1],q.t2[0],q.t2[1],q.r);else p.lineTo(...q.v)}
+  p.closePath()}return p}
+function knRoundD(S,R){const f=v=>+v.toFixed(4);let d='';
+ for(const V of knRound(S,R)){const m=V.length;d+=`M${f(V[0].t2[0])} ${f(V[0].t2[1])}`;
+  for(let k=1;k<=m;k++){const q=V[k%m];d+=`L${f(q.t1[0])} ${f(q.t1[1])}`;if(q.r>0)d+=`A${f(q.r)} ${f(q.r)} 0 0 ${q.sw} ${f(q.t2[0])} ${f(q.t2[1])}`;else d+=`L${f(q.v[0])} ${f(q.v[1])}`}
+  d+='Z'}return d}
+function paintStrands(c,s,part){if(mode!=='sq'||NOSTR||!knS.length)return;
+ const G=knGeom(),pat=strPat(c),tOn=$('#texOnly').checked;
+ if(part!=='core')knS.forEach((S,si)=>{const style=pat&&(!tOn||S.col===color)?pat:S.col;let plain=null;
+  const RR=rv(),clipP=(RR>0||S.rr)?knRoundPath(S,RR):null;
+  if(clipP){const cu=knCutPolys(G,si);
+   if(cu.length){const all=G.segs.filter(x=>x.si===si).flatMap(x=>x.q);withCuts(c,all,0,cu,s,g=>{g.fillStyle=g.strokeStyle=style;g.lineWidth=.6/s;g.fill(clipP);g.stroke(clipP)})}
+   else{c.fillStyle=c.strokeStyle=style;c.lineWidth=.6/s;c.fill(clipP);c.stroke(clipP)}return}
+  for(const sg of G.segs){if(sg.si!==si)continue;const cu=G.cuts[si+'.'+sg.i];
+   if(cu)withCuts(c,sg.q,0,cu,s,g=>{g.fillStyle=g.strokeStyle=style;g.lineWidth=.6/s;const P=polyPath(sg.q);g.fill(P);g.stroke(P)});
+   else(plain||(plain=new Path2D())).addPath(polyPath(sg.q))}
+  if(plain){c.fillStyle=c.strokeStyle=style;c.lineWidth=.6/s;c.fill(plain);c.stroke(plain)}});
+ if(part!=='shape'){const cw=coreW();knS.forEach((S,si)=>{if(!S.c)return;const col=coreOf(S.col);let plain=null;
+  const KR=knCoreRound(S);if(KR&&KR.any){const cu=knCutPolys(G,si),P=knCorePath(KR),draw1=g=>{g.strokeStyle=col;g.lineWidth=cw;g.lineCap=g.lineJoin='round';g.stroke(P)};
+   if(cu.length)withCuts(c,G.segs.filter(x=>x.si===si).flatMap(x=>x.q),cw/2,cu,s,draw1);else{c.save();draw1(c);c.restore()}return}
+  for(const sg of knCoreSegs(S)){const cu=sg.i>=0?G.cuts[si+'.'+sg.i]:null;
+   if(cu)withCuts(c,[sg.a,sg.b],cw/2,cu,s,g=>{g.strokeStyle=col;g.lineWidth=cw;g.lineCap='round';g.beginPath();g.moveTo(...sg.a);g.lineTo(...sg.b);g.stroke()});
+   else{plain=plain||new Path2D();plain.moveTo(...sg.a);plain.lineTo(...sg.b)}}
+  if(plain){c.save();c.strokeStyle=col;c.lineWidth=cw;c.lineCap=c.lineJoin='round';c.stroke(plain);c.restore()}})}}
+function strandsSVG(F){if(mode!=='sq'||!knS.length)return'';const G=knGeom(),n=v=>+v.toFixed(4),pts=q=>q.map(p=>n(p[0])+' '+n(p[1])).join(' '),
+  [bx,by,bX,bY]=G.box,mx=n(bx-2),my=n(by-2),mw=n(bX-bx+4),mh=n(bY-by+4),cw=coreW();let defs='',body='',mk=0;
+ const masked=(cuts,attrs)=>{const id='km'+(mk++);defs+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="${mx}" y="${my}" width="${mw}" height="${mh}"><rect x="${mx}" y="${my}" width="${mw}" height="${mh}" fill="#fff"/>${cuts.map(q=>`<polygon points="${pts(q)}" fill="#000"/>`).join('')}</mask>`;return`<g mask="url(#${id})">${attrs}</g>`};
+ const RR=rv();
+ knS.forEach((S,si)=>{const f=F(S.col);let d='';
+  if(RR>0||S.rr){const cu=knCutPolys(G,si),el=`<path fill="${f}" stroke="${f}" stroke-width="0.02" d="${knRoundD(S,RR)}"/>`;body+=cu.length?masked(cu,el):el;return}
+  for(const sg of G.segs){if(sg.si!==si)continue;const pd='M'+sg.q.map(p=>n(p[0])+' '+n(p[1])).join('L')+'Z',cu=G.cuts[si+'.'+sg.i];
+   if(cu)body+=masked(cu,`<path fill="${f}" stroke="${f}" stroke-width="0.02" d="${pd}"/>`);else d+=pd}
+  if(d)body+=`<path fill="${f}" stroke="${f}" stroke-width="0.02" d="${d}"/>`});
+ knS.forEach((S,si)=>{if(!S.c)return;const col=coreOf(S.col);let d='';
+  const KR=knCoreRound(S);if(KR&&KR.any){const cu=knCutPolys(G,si),el=`<path fill="none" stroke="${col}" stroke-width="${n(cw)}" stroke-linecap="round" stroke-linejoin="round" d="${knCoreD(KR)}"/>`;body+=cu.length?masked(cu,el):el;return}
+  for(const sg of knCoreSegs(S)){const pd=`M${n(sg.a[0])} ${n(sg.a[1])}L${n(sg.b[0])} ${n(sg.b[1])}`,cu=sg.i>=0?G.cuts[si+'.'+sg.i]:null;
+   if(cu)body+=masked(cu,`<path fill="none" stroke="${col}" stroke-width="${n(cw)}" stroke-linecap="round" d="${pd}"/>`);else d+=pd}
+  if(d)body+=`<path fill="none" stroke="${col}" stroke-width="${n(cw)}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`});
+ return(defs?`<defs>${defs}</defs>`:'')+body}
+// نقطه‌های اتصال: انتهای آزاد خط‌های تک‌خانه‌ای
+function knAnchors(){if(mode!=='sq')return[];const m=cells(),out=[];
+ for(const k of m.keys()){const p=k.split(',');if(p.length!==2)continue;const x=+p[0],y=+p[1],
+   nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>m.has((x+a)+','+(y+b)));if(nb.length!==1)continue;
+  const dx=-nb[0][0],dy=-nb[0][1],P=poly(k),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+   W=dx?(y1-y0):(x1-x0),L=dx?(x1-x0):(y1-y0);
+  out.push({k,x:(x0+x1)/2+dx*L/2,y:(y0+y1)/2+dy*L/2,dx,dy,w:W,col:m.get(k)})}
+ return out}
+const inPoly=(q,x,y)=>{let r=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>y)!==(q[j][1]>y)&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])r=!r;return r};
+const stInSel=f=>{if(mode!=='sq'||!f.length)return new Set();const ks=new Set(f),P=f.map(k=>poly(k)),r=new Set();
+ knS.forEach((S,i)=>{if((S.ak&&ks.has(S.ak))||S.pts.some(q=>P.some(pl=>inPoly(pl,q[0],q[1]))))r.add(i)});return r};
+const knAt=w=>{const G=knGeom();for(let i=knS.length-1;i>=0;i--)if(G.segs.some(sg=>sg.si===i&&inPoly(sg.q,w[0],w[1])))return i;return-1};
+const knCrossAt=w=>{const G=knGeom();let b=null,bd=1e9;for(const c of G.cr){const d=Math.hypot(c.p[0]-w[0],c.p[1]-w[1]);if(d<.55*Math.min(c.A.S.w,c.B.S.w)&&d<bd){bd=d;b=c}}return b};
+function knStart(w){const p=unit()/2;let best=null,bd=1e9;
+ for(const a of knAnchors()){const d=Math.hypot(a.x-w[0],a.y-w[1]);if(d<Math.max(.7*a.w,14/view.s)&&d<bd){bd=d;best=a}}
+ return best?{p:[best.x,best.y],anchor:best}:{p:[Math.round(w[0]/p)*p,Math.round(w[1]/p)*p],anchor:null}}
+// نقطهٔ بعدی: جهت به نزدیک‌ترین ۴۵ درجه و طول به مضرب گام شبکه
+function knNext(w){const last=kn.pts.at(-1),p=unit()/2,v=[w[0]-last[0],w[1]-last[1]],vl=Math.hypot(v[0],v[1])||1;
+ let dirs=ALL8;if(kn.pts.length===1&&kn.dir)dirs=[kn.dir];
+ else if(kn.pts.length>=2){const pr=kn.pts.at(-2),pl=Math.hypot(last[0]-pr[0],last[1]-pr[1])||1,pd=[(last[0]-pr[0])/pl,(last[1]-pr[1])/pl];dirs=ALL8.filter(d=>(d[0]*pd[0]+d[1]*pd[1])/Math.hypot(d[0],d[1])>-.99)}
+ let best=dirs[0],ba=-9;for(const d of dirs){const s=(v[0]*d[0]+v[1]*d[1])/(Math.hypot(d[0],d[1])*vl);if(s>ba){ba=s;best=d}}
+ const dn=Math.hypot(best[0],best[1]),u=[best[0]/dn,best[1]/dn],len=v[0]*u[0]+v[1]*u[1],step=p*dn,n=Math.round(len/step);
+ return n>=1?{pt:[last[0]+u[0]*n*step,last[1]+u[1]*n*step],n}:null}
+const knAligned=(l,f)=>{const dx=f[0]-l[0],dy=f[1]-l[1];return Math.hypot(dx,dy)>1e-6&&(Math.abs(dx)<1e-6||Math.abs(dy)<1e-6||Math.abs(Math.abs(dx)-Math.abs(dy))<1e-6)};
+function knDown(e,w){
+ if(mode!=='sq')return say('ابزار گره فقط در گرید مربعی کار می‌کند.');
+ if(e.button===2){if(kn)kn=null;else stSel=-1;draw();return}
+ if(!kn){
+  const cx=knCrossAt(w);if(cx){snapshot();knF=knF.includes(cx.key)?knF.filter(k=>k!==cx.key):[...knF,cx.key];done();return}
+  if(!e.shiftKey){const i=knAt(w);if(i>=0){stSel=i;draw();return}}
+  stSel=-1;const st=knStart(w);
+  kn={pts:[st.p],w:st.anchor?st.anchor.w:unit()*$('#knW').value/100,col:st.anchor?st.anchor.col:shadeColor(color),anchor:st.anchor,dir:st.anchor?[st.anchor.dx,st.anchor.dy]:null,h:null};draw();return}
+ if(kn.pts.length>=3&&!kn.anchor){const f=kn.pts[0],l=kn.pts.at(-1);if(Math.hypot(w[0]-f[0],w[1]-f[1])<.45*unit()&&knAligned(l,f))return knFinish(true)}
+ const q=knNext(w);if(!q){if(kn.pts.length>=2)knFinish();return}
+ kn.pts.push(q.pt);kn.h=null;draw()}
+function knMove(w){if(mode!=='sq')return;if(kn&&kn.pts.length){const q=knNext(w);kn.h=q?q.pt:null}else if(!kn)knHover=knStart(w)}
+function knFinish(close){if(!kn||kn.pts.length<2){kn=null;draw();return}
+ snapshot();const r=v=>+v.toFixed(5),S={id:STN++,pts:kn.pts.map(p=>[r(p[0]),r(p[1])]),w:r(kn.w),col:kn.col,c:$('#knCore').checked,closed:!!close,ak:kn.anchor?kn.anchor.k:''};
+ knS=[...knS,S];stSel=knS.length-1;kn=null;done()}
+function knDelete(){if(stSel<0||!knS[stSel])return say('ابتدا نواری را انتخاب کنید.');snapshot();const id=knS[stSel].id;
+ knS=knS.filter((_,i)=>i!==stSel);knF=knF.filter(k=>!k.split('|').some(p=>+p.split('.')[0]===id));stSel=-1;done()}
+function knOverlay(){if(mode!=='sq'||tool!=='knot')return;const z=1/view.s;ctx.save();
+ if(knS.length){const G=knGeom();ctx.lineWidth=1.2*z;for(const c of G.cr){ctx.beginPath();ctx.arc(c.p[0],c.p[1],3.5*z,0,7);ctx.fillStyle='#fff';ctx.strokeStyle='#0f766e';ctx.fill();ctx.stroke()}
+  if(stSel>=0&&knS[stSel]){ctx.strokeStyle='#2563eb';ctx.lineWidth=2*z;ctx.setLineDash([5*z,4*z]);for(const sg of G.segs)if(sg.si===stSel)ctx.stroke(polyPath(sg.q));ctx.setLineDash([])}}
+ if(!kn||!kn.pts.length){for(const a of knAnchors()){ctx.beginPath();ctx.arc(a.x,a.y,5*z,0,7);ctx.fillStyle='#14b8a6';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5*z;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+a.dx*14*z,a.y+a.dy*14*z);ctx.strokeStyle='#14b8a6';ctx.lineWidth=2*z;ctx.stroke()}
+  if(knHover&&!kn){ctx.beginPath();ctx.arc(knHover.p[0],knHover.p[1],4*z,0,7);ctx.fillStyle='#0f766e';ctx.fill()}}
+ if(kn){const pts=kn.h?[...kn.pts,kn.h]:kn.pts;
+  if(pts.length>=2){ctx.globalAlpha=.55;ctx.fillStyle=kn.col;for(const p of knPieces({pts,w:kn.w,closed:false}))ctx.fill(polyPath(p.q));ctx.globalAlpha=1}
+  ctx.fillStyle='#0f766e';for(const p of kn.pts){ctx.beginPath();ctx.arc(p[0],p[1],4*z,0,7);ctx.fill()}}
+ ctx.restore()}
+
 /* ---------- سر شکل: سر منحنی برداری که روی انتهای خط‌های تک‌خانه‌ای می‌نشیند ----------
    شکل نمونه از روی تصویر مرجع با چهار-پنج منحنی بزیه برازش شده است (خطای بیشینه ≈ ۲٫۷٪ پهنای ساقه).
    مختصات محلی: u = عرض (۰ لبهٔ صاف، ۱ لبهٔ دیگر ساقه)، v = طول رو به بیرون؛ واحد: پهنای ساقه. شروع منحنی (۱،۰). */
@@ -1046,11 +1276,12 @@ function mkTex(id){const S=512,c=document.createElement('canvas');c.width=c.heig
  for(let i=0;i<280;i++){const x=rnd()*S,y=rnd()*S,r=10+rnd()*60,l=rnd()<.5,rg=g.createRadialGradient(x,y,0,x,y,r);
   rg.addColorStop(0,l?'rgba(255,248,210,.3)':'rgba(60,35,0,.24)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}
  const im=g.getImageData(0,0,S,S),d=im.data;for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*40;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(im,0,0);return c}
-function texGeom(keys){const[a,b,e,f]=bounds(keys),w=TX.cv.width,h=TX.cv.height,k=Math.max((e-a)/w,(f-b)/h)*$('#texS').value/100;
+function texGeom(keys){const[a,b,e,f]=boundsS(keys),w=TX.cv.width,h=TX.cv.height,k=Math.max((e-a)/w,(f-b)/h)*$('#texS').value/100;
  return{x:(a+e)/2-w*k/2,y:(b+f)/2-h*k/2,k,w,h}}
 function texPat(c,keys){if(!TX.cv||!keys.length)return null;const g=texGeom(keys),p=c.createPattern(TX.cv,'repeat');
  p.setTransform(new DOMMatrix().translate(g.x,g.y).scale(g.k));return p}
-function paintFx(c,entries,s,part){const R=rv(),ov=cr[mode],rd=R>0||ov.size>0,core=cq[mode].size>0;
+function paintFx(c,entries,s,part){paintFx0(c,entries,s,part);paintStrands(c,s,part)}
+function paintFx0(c,entries,s,part){const R=rv(),ov=cr[mode],rd=R>0||ov.size>0,core=cq[mode].size>0;
  if(part==='core'&&!core)return;
  if(!rd&&!core&&!TX.cv){paintCells(c,entries,s);if(part!=='core')paintHeads(c,entries,s,null);return}
  const ents=[...entries],ks=ents.map(e=>e[0]),pat=texPat(c,ks),o=fxGet(ks,R,ov),tOn=$('#texOnly').checked;
@@ -1062,12 +1293,12 @@ function paintFx(c,entries,s,part){const R=rv(),ov=cr[mode],rd=R>0||ov.size>0,co
  if(part!=='core')paintHeads(c,ents,s,pat);
  if(core&&part!=='shape'){c.save();c.lineWidth=coreW();c.lineCap=c.lineJoin='round';o.pc=o.pc||{};
   for(const col in o.c){c.strokeStyle=col;c.stroke(o.pc[col]||(o.pc[col]=new Path2D(o.c[col])))}c.restore();drawOrn(c,ks)}}
-function syncCore(){const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[...cells().keys()],on=sc.some(k=>cq[mode].has(k)),el=$('#core'),t=f.length?'انتخاب':'همه',b=$('#coreScope');
+function syncCore(){const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[...cells().keys()],on=sc.some(k=>cq[mode].has(k))||(mode==='sq'&&(f.length?[...stInSel(f)].some(i=>knS[i].c):knS.some(x=>x.c))),el=$('#core'),t=f.length?'انتخاب':'همه',b=$('#coreScope');
  if(el.checked!==on)el.checked=on;if(b.textContent!==t)b.textContent=t;
  const L=ornScoped(f),show=!L.length||L.some(o=>!o.h);if($('#ornOn').checked!==show)$('#ornOn').checked=show;if($('#ornScope').textContent!==t)$('#ornScope').textContent=t}
 function ornScoped(f){if(!f.length)return orn;const S=new Set(f);return orn.filter(o=>S.has(ornKey(o)))}
 function stash(){return extras(cells())}
-function restore(m){edReset();boards[mode]=m;if(m.q)cq[mode]=m.q;if(m.o)orn=m.o;hd=m.hd||[];if(m.r)cr[mode]=m.r;if(m.cm)cm=m.cm;if(m.s){$('#rnd').value=m.s[0];$('#coreR').value=m.s[1];$('#coreW').value=m.s[2]}ornSel=-1;csel=new Set();syncCbar()}
+function restore(m){ksel=new Set();edReset();boards[mode]=m;if(m.q)cq[mode]=m.q;if(m.o)orn=m.o;hd=m.hd||[];knS=m.ks||[];knF=m.kf||[];stSel=-1;kn=null;if(m.r)cr[mode]=m.r;if(m.cm)cm=m.cm;if(m.s){$('#rnd').value=m.s[0];$('#coreR').value=m.s[1];$('#coreW').value=m.s[2]}ornSel=-1;csel=new Set();syncCbar()}
 /* ---------- ornaments snapped on the core line ---------- */
 const OS={},tintC=new Map();
 function maskFromImage(el){const w0=el.naturalWidth||256,h0=el.naturalHeight||256,k=Math.min(1,320/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=h;
@@ -1144,14 +1375,14 @@ function applyCorner(want){if(mode==='po')return flatEdit(()=>applyCorner(want))
 function setCornerDir(inv){const had=[...csel].map(k=>Math.abs(cr[mode].get(k)||0)),v=Math.max(0,...had);cornerInv=inv;
  if(csel.size&&v>0){snapshot();applyCorner(v);done()}syncCbar(true);draw()}
 const showRadius=v=>$('#cval').textContent=(v/unit()).toLocaleString('fa',{maximumFractionDigits:1})+' خانه';
-function syncCbar(keepDir){const on=tool==='corner'&&csel.size>0;$('#cbar').hidden=!on;if(!on)return;
+function syncCbar(keepDir){const on=tool==='corner'&&(csel.size>0||ksel.size>0);$('#cbar').hidden=!on;if(!on)return;
  // show the largest radius of the selection (the outer corner of a bend), whatever was clicked first
- const vals=[...csel].map(k=>cr[mode].has(k)?cr[mode].get(k):(k[0]==='c'?coreR():rv()));
+ const vals=[...csel].map(k=>cr[mode].has(k)?cr[mode].get(k):(k[0]==='c'?coreR():rv())),kv=[...ksel].map(knKeyR);vals.push(...kv);
  if(!keepDir&&vals.some(x=>x!==0))cornerInv=vals.some(x=>x<0);
  $('#cOut').classList.toggle('on',!cornerInv);$('#cIn').classList.toggle('on',cornerInv);
  const v=Math.max(...vals.map(Math.abs)),o=fxGet([...cells().keys()],rv(),cr[mode]),el=$('#cr2');
- el.max=mode==='po'?inFlat(()=>{const f=fxGet([...cells().keys()],rv(),cr.sq);return maxRadius(f,cornerPlan(f))}):maxRadius(o,cornerPlan(o));el.value=v;showRadius(v);
- $('#cn').textContent=csel.size.toLocaleString('fa')+' گوشه'}
+ const mc=csel.size?(mode==='po'?inFlat(()=>{const f=fxGet([...cells().keys()],rv(),cr.sq);return maxRadius(f,cornerPlan(f))}):maxRadius(o,cornerPlan(o))):0;el.max=Math.max(mc,ksel.size?unit()*3:0);el.value=v;showRadius(v);
+ $('#cn').textContent=(csel.size+ksel.size).toLocaleString('fa')+' گوشه'}
 
 /* ---------- visible shape: rounding moves it away from the square cells ---------- */
 const rounded=()=>rv()>0||cr[mode].size>0;
@@ -1203,6 +1434,7 @@ function render(){syncSel();syncCore();const d=devicePixelRatio||1,w=W(),h=Hh();
  const overlay=(keys,fill)=>{ctx.beginPath();keys.forEach(k=>path(ctx,k));ctx.fillStyle=fill;ctx.fill()};
  {const v=[...sel].filter(k=>cells().has(k));if(v.length)rounded()?highlight(v,'#3b82f655'):overlay(v,'#3b82f655')}
  if(tool==='corner'){const o=fxGet([...cells().keys()],rv(),cr[mode]),r=(COARSE?6.5:4.5)/view.s;ctx.lineWidth=1.5/view.s;
+  if(mode==='sq')for(const q of knCorners()){const on=ksel.has(q[2]),r2=r;ctx.beginPath();ctx.arc(q[0],q[1],r2,0,7);ctx.fillStyle=on?'#e11d48':'#fff';ctx.strokeStyle=on?'#9f1239':'#7c3aed';ctx.fill();ctx.stroke()}
   for(const q of cpts(o)){const on=csel.has(q[2]);ctx.beginPath();q[3]?ctx.rect(q[0]-r,q[1]-r,2*r,2*r):ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=on?'#e11d48':'#fff';ctx.strokeStyle=on?'#9f1239':(q[3]?'#d97706':'#0f766e');ctx.fill();ctx.stroke()}}
  if(drag&&(drag.type==='line'||drag.type==='rect'))overlay(drag.keys,'#0f766e88');
  if(drag&&(drag.type==='box'||drag.type==='cbox')){ctx.setLineDash([5/view.s,4/view.s]);ctx.strokeStyle='#2563eb';ctx.strokeRect(drag.a[0],drag.a[1],drag.b[0]-drag.a[0],drag.b[1]-drag.a[1]);ctx.setLineDash([])}
@@ -1211,6 +1443,7 @@ function render(){syncSel();syncCore();const d=devicePixelRatio||1,w=W(),h=Hh();
   if(drag&&drag.type==='ruler'){ctx.strokeStyle='#e11d48';ctx.lineWidth=2/view.s;ctx.beginPath();ctx.moveTo(...drag.a);ctx.lineTo(...drag.b);ctx.stroke()}
  if(rounded()&&['pen','erase','line','rect','fill'].includes(tool)){ctx.beginPath();for(const k of cells().keys())path(ctx,k);ctx.strokeStyle='#e11d4899';ctx.lineWidth=1/view.s;ctx.setLineDash([4/view.s,3/view.s]);ctx.stroke();ctx.setLineDash([])}
  if(ghost){ctx.globalAlpha=.6;paintPiece(ctx,ghost,view.s);ctx.globalAlpha=1}
+ knOverlay();
  if(hover&&!drag&&['pen','erase','line','rect','fill'].includes(tool))overlay(mirrored(...hover).flatMap(p=>brush(...p)),'#0f766e55')}
 function drawGrid(w,h){const[x0,y0]=toWorld(0,0),[x1,y1]=toWorld(w,h),major=$('#major').checked&&(mode==='sq'?SZ[0]===SZ[1]:mode==='iso'?isoEven():true);
  const dark=lum($('#bg').value)<.45, base=dark?'#ffffff2a':'#00000022', big=dark?'#ffffff66':'#00000055';
@@ -1291,6 +1524,7 @@ cv.addEventListener('pointerdown',e=>{
  if(tool==='paste'){const c=clip[mode];if(c){snapshot();const n=movePiece(c.pc,c.at,w);addPiece(n);sel=new Set(n.items.map(e=>e[0]));ghost=null;setTool('select');done()}return}
  if(tool==='img'&&img){drag={type:'img',a:w,x:img.x,y:img.y};return}
  if(tool==='ruler'&&img){drag={type:'ruler',a:w,b:w};return}
+ if(tool==='knot'){knDown(e,w);return}
  const erase=e.button===2||tool==='erase', c=erase?null:shadeColor(color);
  if(tool==='pick'&&e.button!==2){const v=cells().get(hitKey(w));if(v){picked=v;setColor(v);const el=$('#lastPick');el.textContent='■';el.style.color=v;setTool('pen')}return}
  if(tool==='orn'){
@@ -1300,11 +1534,13 @@ cv.addEventListener('pointerdown',e=>{
    const q=snapCore(w,reachOrn(1.2));
    if(!q)return say(cq[mode].size?'نزدیک مغز خط بزنید.':'اول مغز خط را برای یک شکل فعال کنید.');
    snapshot();orn.push({s:curOrn,x:q[2]??q[0],y:q[3]??q[1],z:+$('#ornS').value/100,r:+$('#ornR').value});ornSel=orn.length-1;done();return}
-  if(tool==='corner'){if(e.button===2){csel.clear();syncCbar();draw();return}
+  if(tool==='corner'){if(e.button===2){csel.clear();ksel.clear();syncCbar();draw();return}
   const o=fxGet([...cells().keys()],rv(),cr[mode]);let best=null,bd=((e.pointerType==='touch'?22:10)/view.s)**2;
   for(const q of cpts(o)){const dd=(q[0]-w[0])**2+(q[1]-w[1])**2;if(dd<bd){bd=dd;best=q[2]}}
-  if(best){if(ADD(e)){csel.has(best)?csel.delete(best):csel.add(best)}else csel=new Set([best]);syncCbar();draw();return}
-  if(!ADD(e))csel=new Set();drag={type:'cbox',a:w,b:w,add:new Set(csel)};syncCbar();draw();return}
+  let bk=null;if(mode==='sq')for(const q of knCorners()){const dd=(q[0]-w[0])**2+(q[1]-w[1])**2;if(dd<bd){bd=dd;bk=q[2];best=null}}
+  if(bk){if(ADD(e)){ksel.has(bk)?ksel.delete(bk):ksel.add(bk)}else{csel=new Set();ksel=new Set([bk])}syncCbar();draw();return}
+  if(best){if(ADD(e)){csel.has(best)?csel.delete(best):csel.add(best)}else{csel=new Set([best]);ksel=new Set()}syncCbar();draw();return}
+  if(!ADD(e)){csel=new Set();ksel=new Set()}drag={type:'cbox',a:w,b:w,add:new Set(csel),addK:new Set(ksel)};syncCbar();draw();return}
  if(tool==='select'){
   if(e.button===2){sel.clear();draw();return}
   if(!ADD(e)&&sel.has(hitKey(w))){drag={type:'move',a:w,pc:lift([...sel]),sel:[...sel],n:null};return}
@@ -1325,7 +1561,7 @@ cv.addEventListener('pointermove',e=>{
   const g=Math.atan2(b[1]-a[1],b[0]-a[0]);let da=g-pinch.g,{acc,on}=pinch;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;
   if(mode==='po'){acc+=da;if(on)setRot(PO.v+da*180/Math.PI,m);else if(Math.abs(acc)>.17)on=true} // small twists while zooming are ignored
   pinch={d,m,g,acc,on};return}
- const w=toWorld(...p);hover=e.pointerType==='touch'?null:w;
+ const w=toWorld(...p);hover=e.pointerType==='touch'?null:w;if(tool==='knot')knMove(w);
  if(tool==='paste'&&clip[mode]){ghost=movePiece(clip[mode].pc,clip[mode].at,w)}
  if(drag){
   if(drag.type==='pan'){view.x+=p[0]-drag.p[0];view.y+=p[1]-drag.p[1];drag.p=p}
@@ -1354,7 +1590,7 @@ function up(e){if(e.pointerType==='touch'&&!pts.has(e.pointerId))return;
    if(d.add){const off=sm&&ns.size&&[...ns].every(k=>d.add.has(k));sel=new Set(d.add);ns.forEach(k=>off?sel.delete(k):sel.add(k))}else sel=ns;
    draw()}
  else if(d.type==='cbox'){const o=fxGet([...cells().keys()],rv(),cr[mode]),x0=Math.min(d.a[0],d.b[0]),x1=Math.max(d.a[0],d.b[0]),y0=Math.min(d.a[1],d.b[1]),y1=Math.max(d.a[1],d.b[1]);
-  csel=new Set(d.add);for(const q of cpts(o))if(q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1)csel.add(q[2]);syncCbar();draw()}
+  csel=new Set(d.add);ksel=new Set(d.addK||[]);for(const q of cpts(o))if(q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1)csel.add(q[2]);if(mode==='sq')for(const q of knCorners())if(q[0]>=x0&&q[0]<=x1&&q[1]>=y0&&q[1]<=y1)ksel.add(q[2]);syncCbar();draw()}
  else if(d.type==='move'){ghost=null;const n=d.n;if(n&&n.items.some(([k],i)=>k!==d.pc.keys[i])){snapshot();removePiece(d.pc);addPiece(n);sel=new Set(d.sel.map(n.key))}done()}
  else if(d.type==='ruler'){const len=Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1]);if(len>.05){const f=1/len;img.s*=f;img.x=d.a[0]+(img.x-d.a[0])*f;img.y=d.a[1]+(img.y-d.a[1])*f;img.base=img.s;$('#imgScale').value=0;setTool('img')}draw()}
  else if(d.type==='orn')done();
@@ -1364,7 +1600,7 @@ cv.addEventListener('pointerleave',()=>{hover=null;draw()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...pos(e))},{passive:false});
 
 /* ---------- storage and files ---------- */
-const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,gr:{...GR},to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],hd:HD.sq.map(h=>({...h})),orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
+const project=()=>({app:'saghangar2',version:2,gi:IS,gj:JS,cqp:[...cq.po],ornp:ORN.po.map(o=>({...o})),po:[...boards.po],pol:{...PO},txd:TX.id==='file'&&TX.cv?TX.cv.toDataURL('image/jpeg',.82):'',mode,bg:$('#bg').value,gs:SZ,cr:{sq:[...cr.sq],iso:[...cr.iso],po:[...cr.po]},tx:TX.id,ts:$('#texS').value,gr:{...GR},to:$('#texOnly').checked,fx:{r:$('#rnd').value,core:$('#core').checked,cc:$('#coreC').value,cw:$('#coreW').value,cR:$('#coreR').value,cm:[...cm]},sq:[...boards.sq],iso:[...boards.iso],id:curId,cq:[...cq.sq],cqi:[...cq.iso],hd:HD.sq.map(h=>({...h})),ks:cloneKs(KS.sq),kf:[...KF.sq],kg:+$('#knG').value,orn:ORN.sq.map(o=>({...o})),orni:ORN.iso.map(o=>({...o})),os:Object.fromEntries([...new Set([...ORN.sq,...ORN.iso,...ORN.po].map(o=>o.s))].filter(id=>OS[id]&&!OS[id].b).map(id=>[id,OS[id].url]))});
 let saveT;
 function done(){cleanErased();sv=[$('#rnd').value,$('#coreR').value,$('#coreW').value];draw();clearTimeout(saveT);saveT=setTimeout(persist,600)}
 addEventListener('pagehide',()=>persist());
@@ -1380,7 +1616,7 @@ function load(o){
   if(!o.cq&&o.fx&&o.fx.core)boards.sq.forEach((v,k)=>cq.sq.add(k));
   cq.iso=new Set((Array.isArray(o.cqi)?o.cqi:[]).filter(k=>boards.iso.has(k)));
   const readOrn=l=>(Array.isArray(l)?l:[]).filter(a=>a&&typeof a.s==='string'&&[a.x,a.y,a.z,a.r].every(Number.isFinite)&&a.z>0&&a.z<100).map(a=>({s:a.s,x:a.x,y:a.y,z:a.z,r:a.r,m:a.m?1:0,h:a.h?1:0}));
-  ORN.sq=readOrn(o.orn);ORN.iso=readOrn(o.orni);ORN.po=readOrn(o.ornp);HD.sq=readHd(o.hd,boards.sq);HD.iso=[];HD.po=[];cq.po=new Set((Array.isArray(o.cqp)?o.cqp:[]).filter(k=>boards.po.has(k)));ornSel=-1;
+  ORN.sq=readOrn(o.orn);ORN.iso=readOrn(o.orni);ORN.po=readOrn(o.ornp);HD.sq=readHd(o.hd,boards.sq);HD.iso=[];HD.po=[];STN=1;KS.sq=readKs(o.ks);KS.iso=[];KS.po=[];KF.sq=(Array.isArray(o.kf)?o.kf:[]).filter(x=>typeof x==='string'&&x.length<60);KF.iso=[];KF.po=[];stSel=-1;kn=null;if(Number.isFinite(o.kg))$('#knG').value=Math.min(40,Math.max(0,o.kg));cq.po=new Set((Array.isArray(o.cqp)?o.cqp:[]).filter(k=>boards.po.has(k)));ornSel=-1;
   if(o.os&&typeof o.os==='object')for(const id in o.os)if(!OS[id]&&/^u[a-z0-9]{1,20}$/.test(id)&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(o.os[id]))addShape(id,o.os[id],false);
   curId=typeof o.id==='string'&&lib().some(x=>x.id===o.id)?o.id:null;
  if(/^#[0-9a-f]{6}$/i.test(o.bg))$('#bg').value=o.bg;
@@ -1403,8 +1639,8 @@ async function saveFile(name,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
  catch{say('ذخیرهٔ فایل انجام نشد.')}}
 function exportSet(){let keys=[...cells().keys()];if($('#selOnly').checked)keys=keys.filter(k=>sel.has(k));
- if(!keys.length){say('چیزی برای خروجی وجود ندارد.');return null}
- const[a,b,c,d]=bounds(keys);return{keys,x:a-1,y:b-1,w:c-a+2,h:d-b+2}}
+ if(!keys.length&&!(mode==='sq'&&knS.length)){say('چیزی برای خروجی وجود ندارد.');return null}
+ const[a,b,c,d]=boundsS(keys);return{keys,x:a-1,y:b-1,w:c-a+2,h:d-b+2}}
 function exportPNG(){const s=exportSet();if(!s)return;
  const k=Math.min(+$('#res').value,8000/s.w,8000/s.h,Math.sqrt((COARSE?16e6:32e6)/(s.w*s.h)));
  const c=document.createElement('canvas');c.width=Math.ceil(s.w*k);c.height=Math.ceil(s.h*k);const g=c.getContext('2d');
@@ -1469,7 +1705,7 @@ function exportSVG(){const s=exportSet();if(!s)return;if(GR.on)say('فرسودگ
  if(rd){const fl=o.fl.map(([col,d])=>`<path fill="${F(col)}" stroke="${F(col)}" stroke-width="0.04" d="${d}"/>`).join('');
   out+=`<defs>${tx}<clipPath id="rc"><path d="${o.d}"/></clipPath></defs><g clip-path="url(#rc)">${fl}${body}</g>`}
  else out+=(tx?`<defs>${tx}</defs>`:'')+body;
- out+=headsSVG(s.keys,F);
+ out+=headsSVG(s.keys,F);out+=strandsSVG(F);
  if(core)for(const col in o.c)out+=`<path fill="none" stroke="${col}" stroke-width="${n(coreW())}" stroke-linecap="round" stroke-linejoin="round" d="${o.c[col]}"/>`;
  if(core)for(const[o1,t]of ornItems(new Set(s.keys))){const w=ornPos(o1),o2={...o1,x:w[0],y:w[1],r:ornRot(o1,w)};out+=`<image xlink:href="${t.toDataURL()}" x="${n(o2.x-o2.z/2)}" y="${n(o2.y-o2.z/2)}" width="${n(o2.z)}" height="${n(o2.z)}" transform="rotate(${n(o2.r)} ${n(o2.x)} ${n(o2.y)})${o2.m?` translate(${n(2*o2.x)} 0) scale(-1 1)`:''}"/>`}
  saveFile('kufi.svg',new Blob([out+'</svg>'],{type:'image/svg+xml'}))}
@@ -1496,10 +1732,10 @@ function projSubset(keys){const o=project(),S=new Set(keys);
  for(const m of['sq','iso','po'])o[m]=m===mode?o[m].filter(e=>S.has(e[0])):[];
  o.cq=mode==='sq'?o.cq.filter(k=>S.has(k)):[];o.cqi=mode==='iso'?o.cqi.filter(k=>S.has(k)):[];
  o.cqp=mode==='po'?o.cqp.filter(k=>S.has(k)):[];
- const mine=orn.filter(a=>S.has(ornKey(a))).map(a=>({...a}));o.hd=mode==='sq'?hd.filter(h=>S.has(h.k)).map(h=>({...h})):[];o.ornp=mode==='po'?mine:[];o.orn=mode==='sq'?mine:[];o.orni=mode==='iso'?mine:[];
+ const mine=orn.filter(a=>S.has(ornKey(a))).map(a=>({...a}));o.hd=mode==='sq'?hd.filter(h=>S.has(h.k)).map(h=>({...h})):[];o.ks=[];o.kf=[];o.ornp=mode==='po'?mine:[];o.orn=mode==='sq'?mine:[];o.orni=mode==='iso'?mine:[];
  o.os=Object.fromEntries(Object.entries(o.os).filter(([id])=>mine.some(a=>a.s===id)));return o}
 const askName=(title,def,fn,extra='')=>ask(`<h3>${title}</h3><input class="txt" id="nm" maxlength="40" value="${esc(def)}">${extra}`,()=>fn($('#nm').value.trim()||def));
-function reset(){cr={sq:new Map(),iso:new Map(),po:new Map()};cm=new Map();cq={sq:new Set(),iso:new Set(),po:new Set()};ORN.sq=[];ORN.iso=[];ORN.po=[];HD.sq=[];HD.iso=[];HD.po=[];ornSel=-1;csel=new Set();syncCbar();boards={sq:new Map(),iso:new Map(),po:new Map()};undo={sq:[],iso:[],po:[]};redo={sq:[],iso:[],po:[]};sel.clear();img=null;$('#imgSec').hidden=true;
+function reset(){cr={sq:new Map(),iso:new Map(),po:new Map()};cm=new Map();cq={sq:new Set(),iso:new Set(),po:new Set()};ORN.sq=[];ORN.iso=[];ORN.po=[];HD.sq=[];HD.iso=[];HD.po=[];KS.sq=[];KS.iso=[];KS.po=[];KF.sq=[];KF.iso=[];KF.po=[];stSel=-1;kn=null;ornSel=-1;csel=new Set();syncCbar();boards={sq:new Map(),iso:new Map(),po:new Map()};undo={sq:[],iso:[],po:[]};redo={sq:[],iso:[],po:[]};sel.clear();img=null;$('#imgSec').hidden=true;
  PO={n:48,h:4,r:12,a:30,b:30,c:30,d:30,k:100,v:0};syncPol();setSizes(30,30,true,'sq');setSizes(30,30,true,'iso');TX.id='';TX.cv=null;$('#tex').value='';grLoad();$('#rnd').value=0;$('#coreR').value=0;$('#coreW').value=12;$('#core').checked=false}
 const showHome=()=>{if(!persist())return;closeMenus();closeFly();renderHome();$('#home').hidden=false};
 const hideHome=()=>{$('#home').hidden=true;resize()};
@@ -1567,9 +1803,9 @@ function setSide(on){document.body.classList.toggle('noside',!on);$('#panelBtn')
 function say(t){const h=$('#toast');if(!$('#home').hidden||innerWidth<=760){h.textContent=t;h.hidden=false;clearTimeout(say.h);say.h=setTimeout(()=>h.hidden=true,3500)}$('#hint').textContent=t;clearTimeout(hintT);hintT=setTimeout(()=>$('#hint').textContent=HINTS[tool],3500)}
 function ask(html,onOk,cancel=true){$('#dlgBody').innerHTML=html;$('#dlgNo').hidden=!cancel;$('#dlgOk').onclick=()=>{$('#dlg').close();onOk&&onOk()};$('#dlg').showModal();$('#dlgBody').onkeydown=e=>{if(e.key==='Enter')$('#dlgOk').click()};setTimeout(()=>{const i=$('#dlgBody input');if(i)i.select()},30)}
 $('#dlgNo').onclick=()=>$('#dlg').close();
-function setTool(t){tool=t;ghost=null;drag=null;if(['pen','erase','line','rect','fill'].includes(t))sel.clear();$$('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(TOOLS.some(x=>x[0]===t))$('#fab i').innerHTML=ic(t);$('#hint').textContent=HINTS[t];syncCbar();draw()}
-function setMode(m){views[mode]=view;mode=m;sel.clear();csel=new Set();syncCbar();ghost=null;last=null;
- $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#faceSec').hidden=m!=='iso';$('#headSec').hidden=m!=='sq';$('#sizeSec').hidden=m==='po';{const cs=m==='iso'?IS:SZ;$('#szA').value=cs[0];$('#szB').value=cs[1];$('#szLbl').textContent=m==='iso'?'فاصلهٔ خطوط عمودی (اندازهٔ ستون‌ها در وجه چپ و راست)':''}ornSel=-1;const po=m==='po';$('#polSec').hidden=!po;syncMajor();$('#rotPill').hidden=!po;
+function setTool(t){tool=t;ghost=null;drag=null;if(t!=='knot'){kn=null;stSel=-1;knHover=null}if(['pen','erase','line','rect','fill'].includes(t))sel.clear();$$('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(TOOLS.some(x=>x[0]===t))$('#fab i').innerHTML=ic(t);$('#hint').textContent=HINTS[t];syncCbar();draw()}
+function setMode(m){views[mode]=view;mode=m;sel.clear();csel=new Set();ksel=new Set();syncCbar();ghost=null;last=null;
+ $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#faceSec').hidden=m!=='iso';$('#headSec').hidden=m!=='sq';$('#knSec').hidden=m!=='sq';$('#sizeSec').hidden=m==='po';{const cs=m==='iso'?IS:SZ;$('#szA').value=cs[0];$('#szB').value=cs[1];$('#szLbl').textContent=m==='iso'?'فاصلهٔ خطوط عمودی (اندازهٔ ستون‌ها در وجه چپ و راست)':''}ornSel=-1;const po=m==='po';$('#polSec').hidden=!po;syncMajor();$('#rotPill').hidden=!po;
  $('#snapL').hidden=po;
  view=views[m];if(!view){view=views[m]={x:0,y:0,s:28};fit()}if(tool==='paste')setTool('pen');done()}
 function setFace(f){face=f;$$('[data-face]').forEach(b=>b.classList.toggle('on',b.dataset.face===f));draw()}
@@ -1598,8 +1834,8 @@ const ACT={
  dark:()=>{const d=document.body.classList.toggle('dark');try{localStorage.setItem('kufi-theme',d?'dark':'light')}catch{}$('#bg').value=d?'#171c21':'#fbf8f1';if(color==='#12343b'&&d)setColor('#14b8a6');else if(color==='#14b8a6'&&!d)setColor('#12343b');draw()},
  panel:()=>{const on=document.body.classList.contains('noside');setSide(on);setPref('side',on)},
  rail:()=>{const on=document.body.classList.contains('norail');setRail(on);setPref('rail',on)},
- cAll:()=>{csel=new Set(cpts(fxGet([...cells().keys()],rv(),cr[mode])).map(q=>q[2]));syncCbar();draw()},
- cReset:()=>{if(csel.size)snapshot();csel.forEach(k=>cr[mode].delete(k));syncCbar();done()}, cOut:()=>setCornerDir(false), cIn:()=>setCornerDir(true), cNone:()=>{csel=new Set();syncCbar();draw()},
+ cAll:()=>{csel=new Set(cpts(fxGet([...cells().keys()],rv(),cr[mode])).map(q=>q[2]));ksel=new Set(mode==='sq'?knCorners().map(q=>q[2]):[]);syncCbar();draw()},
+ cReset:()=>{if(csel.size||ksel.size)snapshot();csel.forEach(k=>cr[mode].delete(k));if(ksel.size){const m=new Map();ksel.forEach(k=>{const r=/^kn(\d+):(.*)$/.exec(k);if(r)(m.get(+r[1])||m.set(+r[1],[]).get(+r[1])).push(r[2])});knS=knS.map(S=>{const l=m.get(S.id);if(!l||!S.rr)return S;const rr={...S.rr};l.forEach(k=>delete rr[k]);const o={...S};if(Object.keys(rr).length)o.rr=rr;else delete o.rr;return o})}syncCbar();done()}, cOut:()=>setCornerDir(false), cIn:()=>setCornerDir(true), cNone:()=>{csel=new Set();ksel=new Set();syncCbar();draw()},
  vccw:()=>setRot(PO.v-720/PO.n), vcw:()=>setRot(PO.v+720/PO.n), vzero:()=>setRot(0),
  zin:()=>zoom(1.25), zout:()=>zoom(.8), fit,
  rot:()=>transform('rot'), flipH:()=>transform('flipH'), flipV:()=>transform('flipV'), invert,
@@ -1684,7 +1920,7 @@ function ensureCore(snap){const f=[...sel].filter(k=>cells().has(k)),sc=f.length
  if(!sc.length||sc.some(k=>cq[mode].has(k)))return false;
  if(snap)snapshot();sc.forEach(k=>cq[mode].add(k));$('#core').checked=true;syncCore();say('مغز خط برای این شکل روشن شد.');return true}
 $('#selCore').oninput=e=>{ensureCore(false);new Set([...sel].map(k=>cells().get(k)).filter(Boolean)).forEach(c=>cm.set(c,e.target.value));done()};
-$('#cr2').oninput=e=>{showRadius(applyCorner(+e.target.value));done()};
+$('#cr2').oninput=e=>{const w=+e.target.value;let v=w;if(csel.size)v=applyCorner(w);if(ksel.size)knSetR(w);showRadius(v);done()};
 $('#tex').onchange=e=>{const v=e.target.value;if(v==='file')return;TX.id=v;TX.cv=v?mkTex(v):null;done()};
 $('#texFile').onclick=()=>$('#fTex').click();
 $('#fTex').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const el=new Image(),r=new FileReader();
@@ -1726,8 +1962,9 @@ addEventListener('keydown',e=>{
  if(c==='Space'){e.preventDefault();space=true;return}
  const t=TOOLS.find(t=>t[3]===k);if(t)return setTool(t[0]);
  if(k==='G'){$('#grid').click()}else if(k==='S'){$('#snap').click();say($('#snap').checked?'چسبیدن به گرید روشن شد.':'چسبیدن به گرید خاموش شد.')}else if(k==='D'){$('#dash').click()}else if(k==='R'){$('#solid').click()}
- else if(c==='Escape'){sel.clear();csel=new Set();setTool(tool==='paste'?'select':tool)}
- else if(c==='Delete'||c==='Backspace'){if(tool==='orn'&&orn[ornSel])$('#ornDel').click();else del()}
+ else if(c==='Escape'){if(kn){kn=null;draw();return}sel.clear();csel=new Set();ksel=new Set();setTool(tool==='paste'?'select':tool)}
+ else if(c==='Enter'&&tool==='knot'&&kn){knFinish()}
+ else if(c==='Delete'||c==='Backspace'){if(tool==='knot')knDelete();else if(tool==='orn'&&orn[ornSel])$('#ornDel').click();else del()}
  else if(mode==='iso'&&/^Digit[1-4]$/.test(c))setFace(['top','left','right','tri'][c.slice(5)-1]);
  else if(c==='Digit0')fit();else if(c==='Equal'||c==='NumpadAdd')zoom(1.25);else if(c==='Minus'||c==='NumpadSubtract')zoom(.8)});
 addEventListener('keyup',e=>{if(e.code==='Space')space=false});
@@ -1738,8 +1975,8 @@ setMode(mode);setFace('top');setColor(color);setTool('pen');
 {let th=null,has=false;try{th=localStorage.getItem('kufi-theme');has=!!localStorage.getItem(KEY)}catch{}
  if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
  if(th==='dark'){if(has)document.body.classList.add('dark');else ACT.dark()}}
-$('#core').onchange=e=>{const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[...cells().keys()];if(!sc.length){e.target.checked=false;return}
- snapshot();const Q=cq[mode];sc.forEach(k=>e.target.checked?Q.add(k):Q.delete(k));done()};
+$('#core').onchange=e=>{const f=[...sel].filter(k=>cells().has(k)),sc=f.length?f:[...cells().keys()],si=stInSel(f),st=mode==='sq'&&(f.length?si.size>0:knS.length>0);if(!sc.length&&!st){e.target.checked=false;return}
+ snapshot();const Q=cq[mode],on=e.target.checked;sc.forEach(k=>on?Q.add(k):Q.delete(k));if(st)knS=knS.map((x,i)=>!f.length||si.has(i)?{...x,c:on}:x);done()};
 $('#ornOn').onchange=e=>{const L=ornScoped([...sel].filter(k=>cells().has(k)));if(!L.length)return say('هنوز نقشی گذاشته نشده است.');
  snapshot();L.forEach(o=>o.h=e.target.checked?0:1);ornSel=-1;done()};
 $('#ornS').oninput=()=>{const o=orn[ornSel];if(o){o.z=$('#ornS').value/100;done()}};
@@ -1782,6 +2019,14 @@ $('#fOrn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return
   say(out.length.toLocaleString('fa')+' سر اضافه شد.')};
  $('#headDel').onclick=()=>{if(!sel.size)return say('ابتدا شکل را انتخاب کنید.');const n=hd.filter(h=>sel.has(h.k));if(!n.length)return say('در انتخاب سری وجود ندارد.');
   snapshot();hd=hd.filter(h=>!sel.has(h.k));done();say('سرها حذف شد.')}}
+
+/* ---- رابط «گره» ---- */
+$('#knG').oninput=()=>done();
+$('#knEnd').onclick=()=>{if(kn)knFinish();else say('نواری در حال کشیدن نیست.')};
+$('#knCancel').onclick=()=>{kn=null;draw()};
+$('#knDel').onclick=()=>knDelete();
+$('#knColor').onclick=()=>{if(stSel<0||!knS[stSel])return say('ابتدا نواری را انتخاب کنید.');snapshot();const c=shadeColor(color);knS=knS.map((x,i)=>i===stSel?{...x,col:c}:x);done()};
+$('#knCoreSel').onclick=()=>{if(stSel<0||!knS[stSel])return say('ابتدا نواری را انتخاب کنید.');snapshot();knS=knS.map((x,i)=>i===stSel?{...x,c:!x.c}:x);done()};
 migrate();showHome();
 new ResizeObserver(resize).observe($('#stage'));
 </script>
